@@ -6,7 +6,7 @@
   <title>Gestión Administrativa - Generador de Notas</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
-    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 640px; }
+    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 660px; }
     
     /* Barra de solapas superior */
     .tabs { display: flex; border-bottom: 2px solid #e2e6ea; margin-bottom: 22px; gap: 6px; }
@@ -20,12 +20,17 @@
     .grupo { margin-bottom: 18px; }
     label { display: block; margin-bottom: 5px; font-weight: 600; color: #444; font-size: 0.85rem; }
     
+    /* Botones de selección internos */
+    .selector-tipo { display: flex; gap: 10px; margin-bottom: 18px; }
+    .btn-tipo { flex: 1; padding: 10px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #444; font-size: 0.9rem; transition: 0.2s; }
+    .btn-tipo.activo { border-color: #0066cc; background-color: #e6f0fa; color: #0066cc; }
+
     /* Botones para agregar filas */
     .barra-agregar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
     .btn-agregar { flex: 1; min-width: 180px; padding: 10px; border: 2px dashed #0066cc; background: #f0f7ff; color: #0066cc; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
     .btn-agregar:hover { background: #e0efff; }
 
-    /* Tarjeta de cada acreditación */
+    /* Tarjetas de carga */
     .bloque-item { background: #f8f9fa; border: 1px solid #dce1e7; border-radius: 8px; padding: 14px; margin-bottom: 12px; position: relative; }
     .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .item-titulo { font-weight: 700; font-size: 0.9rem; color: #0066cc; }
@@ -41,7 +46,15 @@
     input[type="date"], input[type="text"], select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.92rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
     input:focus, select:focus { outline: none; border-color: #0066cc; }
 
-    textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
+    /* Alerta de control de comisión */
+    .alerta-comision { margin-top: 8px; padding: 8px 10px; border-radius: 5px; font-size: 0.84rem; font-weight: 600; display: none; }
+    .alerta-error { background-color: #ffeaea; color: #b71c1c; border: 1px solid #f5c6cb; display: block; }
+    .alerta-ok { background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c3e6cb; display: block; }
+
+    textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; }
+    .textarea-pre { white-space: pre; }
+    .textarea-wrap { white-space: pre-wrap; }
+
     .acciones-finales { display: flex; gap: 10px; margin-top: 10px; }
     .btn-copiar { flex: 3; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
     .btn-copiar:hover { background-color: #0052a3; }
@@ -75,9 +88,9 @@
 
     <div class="grupo">
       <label for="nota">Nota generada:</label>
-      <textarea id="nota" readonly></textarea>
+      <textarea id="nota" class="textarea-pre" readonly></textarea>
       <div class="acciones-finales">
-        <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
+        <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarTexto('nota', this)">Copiar nota</button>
         <button type="button" class="btn-limpiar" onclick="reiniciarTodo()">Limpiar</button>
       </div>
     </div>
@@ -85,10 +98,37 @@
 
   <!-- SOLAPA 2: NOTAS BANCO -->
   <div id="panel-notas-banco" class="tab-panel">
-    <h2>Notas Banco</h2>
-    <div class="placeholder-solapa">
-      <p><strong>Sección lista para configurar</strong></p>
-      <p>Pasame el modelo de texto y los campos que necesitás cargar acá para dejarlo funcionando.</p>
+    <h2>Generador de Notas Banco</h2>
+
+    <div class="selector-tipo">
+      <button type="button" class="btn-tipo activo" onclick="seleccionarTipoBanco('copres', this)">Nota COPRES (Comisión 2%)</button>
+      <button type="button" class="btn-tipo" onclick="seleccionarTipoBanco('cajachica', this)">Nota Cajas Chicas (Comisión 1%)</button>
+    </div>
+
+    <div class="bloque-item">
+      <div class="item-header">
+        <span class="item-titulo" id="titulo-banco">Transferencia COPRES (Sin decimales)</span>
+      </div>
+      <div class="fila-inputs">
+        <div class="campo">
+          <label for="banco-monto" id="lbl-banco-monto">Importe Combustible ($):</label>
+          <input type="text" id="banco-monto" placeholder="Ej: 274900" oninput="alCambiarMontoBanco()">
+        </div>
+        <div class="campo">
+          <label for="banco-comision" id="lbl-banco-comision">Comisión 2% ($):</label>
+          <input type="text" id="banco-comision" placeholder="Calculado automático" oninput="actualizarNotaBanco()">
+        </div>
+      </div>
+      <div id="alerta-comision" class="alerta-comision"></div>
+    </div>
+
+    <div class="grupo">
+      <label for="nota-banco">Nota generada:</label>
+      <textarea id="nota-banco" class="textarea-wrap" readonly></textarea>
+      <div class="acciones-finales">
+        <button type="button" class="btn-copiar" id="btnCopiarBanco" onclick="copiarTexto('nota-banco', this)">Copiar nota</button>
+        <button type="button" class="btn-limpiar" onclick="limpiarBanco()">Limpiar</button>
+      </div>
     </div>
   </div>
 
@@ -106,103 +146,31 @@
   function cambiarSolapa(idSolapa, boton) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activa'));
     document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('activa'));
-    
     boton.classList.add('activa');
     document.getElementById(`panel-${idSolapa}`).classList.add('activa');
   }
 
-  const CUENTAS = {
-    '1865': 'Cuenta 1865/4 “HTC INGRESOS POR MULTAS”',
-    '108': 'Cuenta 108/9 “HTC INGRESOS POR FALLOS”'
-  };
-
-  function agregarItem(tipoCuenta = '1865', fecha = '', importe = '') {
-    const contenedor = document.getElementById('lista-items');
-    const div = document.createElement('div');
-    div.className = 'bloque-item';
-    div.innerHTML = `
-      <div class="item-header">
-        <span class="item-titulo">${CUENTAS[tipoCuenta]}</span>
-        <div class="item-acciones">
-          <button type="button" class="btn-duplicar" onclick="duplicarItem(this)" title="Clonar esta certificación">Duplicar</button>
-          <button type="button" class="btn-eliminar" onclick="eliminarItem(this)" title="Quitar">×</button>
-        </div>
-      </div>
-      <div class="fila-inputs">
-        <div class="campo">
-          <label>Cuenta:</label>
-          <select class="sel-cuenta" onchange="cambiarCuenta(this)">
-            <option value="1865" ${tipoCuenta === '1865' ? 'selected' : ''}>1865/4 (Multas)</option>
-            <option value="108" ${tipoCuenta === '108' ? 'selected' : ''}>108/9 (Fallos)</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label>Fecha:</label>
-          <input type="date" class="inp-fecha" value="${fecha}" onchange="actualizarNota()">
-        </div>
-        <div class="campo">
-          <label>Importe ($):</label>
-          <input type="text" class="inp-importe" value="${importe}" placeholder="Ej: 150000,50" oninput="actualizarNota()">
-        </div>
-      </div>
-    `;
-    contenedor.appendChild(div);
-    actualizarBotonesEliminar();
-    actualizarNota();
-  }
-  function duplicarItem(btn) {
-    const bloque = btn.closest('.bloque-item');
-    const tipo = bloque.querySelector('.sel-cuenta').value;
-    const fecha = bloque.querySelector('.inp-fecha').value;
-    const importe = bloque.querySelector('.inp-importe').value;
-    agregarItem(tipo, fecha, importe);
-  }
-
-  function cambiarCuenta(select) {
-    const bloque = select.closest('.bloque-item');
-    bloque.querySelector('.item-titulo').textContent = CUENTAS[select.value];
-    actualizarNota();
-  }
-
-  function eliminarItem(btn) {
-    btn.closest('.bloque-item').remove();
-    actualizarBotonesEliminar();
-    actualizarNota();
-  }
-
-  function actualizarBotonesEliminar() {
-    const items = document.querySelectorAll('.bloque-item');
-    items.forEach(item => {
-      item.querySelector('.btn-eliminar').style.display = items.length > 1 ? 'inline-block' : 'none';
+  function copiarTexto(idTextarea, btn) {
+    const texto = document.getElementById(idTextarea).value;
+    navigator.clipboard.writeText(texto).then(() => {
+      const textoOriginal = btn.textContent;
+      btn.textContent = '¡Nota copiada al portapapeles!';
+      btn.classList.add('copiado');
+      setTimeout(() => { btn.textContent = textoOriginal; btn.classList.remove('copiado'); }, 2000);
     });
   }
 
-  function reiniciarTodo() {
-    document.getElementById('lista-items').innerHTML = '';
-    agregarItem('1865');
-  }
-
-  function formatearFecha(valorFecha) {
-    if (!valorFecha) return 'XX/XX/XXXX';
-    const p = valorFecha.split('-');
-    return `${p[2]}/${p[1]}/${p[0]}`;
-  }
-
-  function procesarImporte(valorInput) {
-    if (!valorInput || !valorInput.trim()) return { numeroFormateado: '', letras: 'XXXXX' };
-    let limpio = valorInput.replace(/\$/g, '').trim();
+  // --- FUNCIONES COMUNES DE NÚMEROS Y LETRAS ---
+  function parsearNumeroAR(valor) {
+    if (!valor || !valor.toString().trim()) return NaN;
+    let limpio = valor.toString().replace(/\$/g, '').replace(/\.-/g, '').trim();
     if (limpio.includes(',') && limpio.includes('.')) {
       limpio = limpio.replace(/\./g, '').replace(',', '.');
     } else if (limpio.includes(',')) {
       limpio = limpio.replace(',', '.');
     }
-    const numero = parseFloat(limpio);
-    if (isNaN(numero)) return { numeroFormateado: valorInput.trim(), letras: 'XXXXX' };
-
-    const numeroFormateado = numero.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return { numeroFormateado, letras: numeroALetras(numero) };
+    return parseFloat(limpio);
   }
-
   function numeroALetras(num) {
     const entero = Math.floor(Math.abs(num));
     const centavos = Math.round((Math.abs(num) - entero) * 100);
@@ -212,6 +180,14 @@
       return `${textoEntero} CON ${convertirGrupoGrande(centavos)} ${palabraCentavo}`;
     }
     return textoEntero;
+  }
+
+  function numeroALetrasConFraccion(num) {
+    const entero = Math.floor(Math.abs(num));
+    const centavos = Math.round((Math.abs(num) - entero) * 100);
+    const textoEntero = entero === 0 ? 'CERO' : convertirGrupoGrande(entero);
+    const centavosStr = centavos.toString().padStart(2, '0');
+    return `${textoEntero} CON ${centavosStr}/100`;
   }
 
   function convertirGrupoGrande(n) {
@@ -257,40 +233,211 @@
     return res.trim();
   }
 
+  // --- LÓGICA SOLAPA 1: CERTIFICACIONES ---
+  const CUENTAS = {
+    '1865': 'Cuenta 1865/4 “HTC INGRESOS POR MULTAS”',
+    '108': 'Cuenta 108/9 “HTC INGRESOS POR FALLOS”'
+  };
+
+  function agregarItem(tipoCuenta = '1865', fecha = '', importe = '') {
+    const contenedor = document.getElementById('lista-items');
+    const div = document.createElement('div');
+    div.className = 'bloque-item';
+    div.innerHTML = `
+      <div class="item-header">
+        <span class="item-titulo">${CUENTAS[tipoCuenta]}</span>
+        <div class="item-acciones">
+          <button type="button" class="btn-duplicar" onclick="duplicarItem(this)">Duplicar</button>
+          <button type="button" class="btn-eliminar" onclick="eliminarItem(this)">×</button>
+        </div>
+      </div>
+      <div class="fila-inputs">
+        <div class="campo">
+          <label>Cuenta:</label>
+          <select class="sel-cuenta" onchange="cambiarCuenta(this)">
+            <option value="1865" ${tipoCuenta === '1865' ? 'selected' : ''}>1865/4 (Multas)</option>
+            <option value="108" ${tipoCuenta === '108' ? 'selected' : ''}>108/9 (Fallos)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Fecha:</label>
+          <input type="date" class="inp-fecha" value="${fecha}" onchange="actualizarNota()">
+        </div>
+        <div class="campo">
+          <label>Importe ($):</label>
+          <input type="text" class="inp-importe" value="${importe}" placeholder="Ej: 150000,50" oninput="actualizarNota()">
+        </div>
+      </div>
+    `;
+    contenedor.appendChild(div);
+    actualizarBotonesEliminar();
+    actualizarNota();
+  }
+  function duplicarItem(btn) {
+    const b = btn.closest('.bloque-item');
+    agregarItem(b.querySelector('.sel-cuenta').value, b.querySelector('.inp-fecha').value, b.querySelector('.inp-importe').value);
+  }
+
+  function cambiarCuenta(sel) {
+    sel.closest('.bloque-item').querySelector('.item-titulo').textContent = CUENTAS[sel.value];
+    actualizarNota();
+  }
+
+  function eliminarItem(btn) {
+    btn.closest('.bloque-item').remove();
+    actualizarBotonesEliminar();
+    actualizarNota();
+  }
+
+  function actualizarBotonesEliminar() {
+    const items = document.querySelectorAll('#lista-items .bloque-item');
+    items.forEach(item => { item.querySelector('.btn-eliminar').style.display = items.length > 1 ? 'inline-block' : 'none'; });
+  }
+
+  function reiniciarTodo() {
+    document.getElementById('lista-items').innerHTML = '';
+    agregarItem('1865');
+  }
+
+  function formatearFecha(val) {
+    if (!val) return 'XX/XX/XXXX';
+    const p = val.split('-');
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  }
+
+  function procesarImporte(val) {
+    const numero = parsearNumeroAR(val);
+    if (isNaN(numero)) return { numeroFormateado: '', letras: 'XXXXX' };
+    const numeroFormateado = numero.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return { numeroFormateado, letras: numeroALetras(numero) };
+  }
+
   function actualizarNota() {
-    const items = document.querySelectorAll('.bloque-item');
+    const items = document.querySelectorAll('#lista-items .bloque-item');
     const encabezado = items.length > 1
       ? 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICAN las siguientes acreditaciones de fondos:'
       : 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICA la siguiente acreditación de fondos:';
 
-    let bloquesCuentas = [];
+    let bloques = [];
     items.forEach(item => {
       const tipo = item.querySelector('.sel-cuenta').value;
       const fecha = formatearFecha(item.querySelector('.inp-fecha').value);
       const imp = procesarImporte(item.querySelector('.inp-importe').value);
-      
-      let bloque = `-\t${CUENTAS[tipo]}\n`;
-      bloque += `Fecha: \t\t${fecha}\n`;
-      bloque += `Importe: \t$${imp.numeroFormateado ? ' ' + imp.numeroFormateado : ''} (PESOS ${imp.letras})`;
-      bloquesCuentas.push(bloque);
+      bloques.push(`-\t${CUENTAS[tipo]}\nFecha: \t\t${fecha}\nImporte: \t$${imp.numeroFormateado ? ' ' + imp.numeroFormateado : ''} (PESOS ${imp.letras})`);
     });
 
-    const cuerpo = bloquesCuentas.join('\n\n');
-    const cierre = 'Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).';
-
-    document.getElementById('nota').value = `${encabezado}\n\n${cuerpo}\n\n${cierre}`;
+    document.getElementById('nota').value = `${encabezado}\n\n${bloques.join('\n\n')}\n\nSe adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).`;
   }
 
-  function copiarNota() {
-    const btn = document.getElementById('btnCopiar');
-    navigator.clipboard.writeText(document.getElementById('nota').value).then(() => {
-      btn.textContent = '¡Nota copiada al portapapeles!';
-      btn.classList.add('copiado');
-      setTimeout(() => { btn.textContent = 'Copiar nota'; btn.classList.remove('copiado'); }, 2000);
-    });
+  // --- LÓGICA SOLAPA 2: NOTAS BANCO ---
+  let tipoBanco = 'copres';
+
+  function seleccionarTipoBanco(tipo, btn) {
+    tipoBanco = tipo;
+    document.querySelectorAll('.btn-tipo').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+
+    if (tipo === 'copres') {
+      document.getElementById('titulo-banco').textContent = 'Transferencia COPRES (Sin decimales - Comisión 2%)';
+      document.getElementById('lbl-banco-monto').textContent = 'Importe Combustible ($):';
+      document.getElementById('lbl-banco-comision').textContent = 'Comisión 2% ($):';
+      document.getElementById('banco-monto').placeholder = 'Ej: 274900';
+    } else {
+      document.getElementById('titulo-banco').textContent = 'Transferencia Cajas Chicas (Con centavos - Comisión 1%)';
+      document.getElementById('lbl-banco-monto').textContent = 'Importe Caja Chica ($):';
+      document.getElementById('lbl-banco-comision').textContent = 'Comisión 1% ($):';
+      document.getElementById('banco-monto').placeholder = 'Ej: 247380 o 247380,50';
+    }
+    alCambiarMontoBanco();
+  }
+
+  function alCambiarMontoBanco() {
+    const inputMonto = document.getElementById('banco-monto');
+    const inputComision = document.getElementById('banco-comision');
+    let monto = parsearNumeroAR(inputMonto.value);
+
+    if (isNaN(monto)) {
+      inputComision.value = '';
+      actualizarNotaBanco();
+      return;
+    }
+
+    if (tipoBanco === 'copres') {
+      monto = Math.round(monto);
+      const comision = Math.round(monto * 0.02);
+      inputComision.value = comision.toString();
+    } else {
+      const comision = Math.round((monto * 0.01) * 100) / 100;
+      inputComision.value = comision.toFixed(2).replace('.', ',');
+    }
+    actualizarNotaBanco();
+  }
+
+  function limpiarBanco() {
+    document.getElementById('banco-monto').value = '';
+    document.getElementById('banco-comision').value = '';
+    actualizarNotaBanco();
+  }
+
+  function actualizarNotaBanco() {
+    const rawMonto = parsearNumeroAR(document.getElementById('banco-monto').value);
+    const rawComision = parsearNumeroAR(document.getElementById('banco-comision').value);
+    const alerta = document.getElementById('alerta-comision');
+
+    if (tipoBanco === 'copres') {
+      const tieneDatos = !isNaN(rawMonto);
+      const montoEntero = tieneDatos ? Math.round(rawMonto) : 0;
+      const comisionEntera = !isNaN(rawComision) ? Math.round(rawComision) : 0;
+
+      if (tieneDatos) {
+        const esperada = Math.round(montoEntero * 0.02);
+        if (rawMonto % 1 !== 0) {
+          alerta.className = 'alerta-comision alerta-error';
+          alerta.textContent = `Aviso: En COPRES no van decimales. Se redondeó el monto a $${montoEntero.toLocaleString('es-AR')}.`;
+        } else if (comisionEntera !== esperada) {
+          alerta.className = 'alerta-comision alerta-error';
+          alerta.textContent = `¡Atención! La comisión ingresada ($${comisionEntera.toLocaleString('es-AR')}) no coincide con el 2% exacto ($${esperada.toLocaleString('es-AR')}).`;
+        } else {
+          alerta.className = 'alerta-comision alerta-ok';
+          alerta.textContent = `✓ Comisión del 2% verificada correctamente.`;
+        }
+      } else {
+        alerta.className = 'alerta-comision';
+      }
+
+      const mNum = tieneDatos ? montoEntero.toLocaleString('es-AR', { maximumFractionDigits: 0 }) : 'XXXXX';
+      const mLetras = tieneDatos ? numeroALetras(montoEntero) : 'XXXXX';
+      const cNum = !isNaN(rawComision) ? comisionEntera.toLocaleString('es-AR', { maximumFractionDigits: 0 }) : 'XXXXX';
+      const cLetras = !isNaN(rawComision) ? numeroALetras(comisionEntera) : 'XXXXX';
+
+      document.getElementById('nota-banco').value = `Por medio de la presente solicitamos, tenga a bien transferir de la cuenta fiscal 1183/7 HTC Fondo Permanente Art. 78 Ley 13767, a la cuenta custodio 75020/2 “ Tribunal de Cuentas – Copres ” los importes de PESOS ${mLetras} ($ ${mNum}.-) en concepto de combustible y PESOS ${cLetras} - ($ ${cNum}.-) en concepto de comisión 2%. A la vez solicitamos comunique a VISA BAPRO COPRES, la acreditación de PESOS ${mLetras} ($ ${mNum}.-) en dicho sistema. Rotulo del Organismo: HTDC Cuenta Raíz : 129092843 CUIT del Organismo: 30665708825 Sucursal VISA: 423`;
+
+    } else {
+      const tieneDatos = !isNaN(rawMonto);
+      if (tieneDatos && !isNaN(rawComision)) {
+        const esperada = Math.round((rawMonto * 0.01) * 100) / 100;
+        if (Math.abs(rawComision - esperada) > 0.009) {
+          alerta.className = 'alerta-comision alerta-error';
+          alerta.textContent = `¡Atención! La comisión ingresada ($${rawComision.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) no coincide con el 1% exacto ($${esperada.toLocaleString('es-AR', { minimumFractionDigits: 2 })}).`;
+        } else {
+          alerta.className = 'alerta-comision alerta-ok';
+          alerta.textContent = `✓ Comisión del 1% verificada correctamente.`;
+        }
+      } else {
+        alerta.className = 'alerta-comision';
+      }
+
+      const mNum = tieneDatos ? rawMonto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'XXXXX';
+      const mLetras = tieneDatos ? numeroALetrasConFraccion(rawMonto) : 'XXXXX';
+      const cNum = !isNaN(rawComision) ? rawComision.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'XXXXX';
+      const cLetras = !isNaN(rawComision) ? numeroALetrasConFraccion(rawComision) : 'XXXXX';
+
+      document.getElementById('nota-banco').value = `Tenemos el agrado de dirigirnos a Usted a efectos de solicitarle tenga a bien transferir la suma de Pesos ${mLetras} ($ ${mNum}.-) de nuestra Cuenta Fiscal N° 1183/7 a la cuenta raíz del Sistema de Caja Chica que este organismo tiene habilitada para el uso de las tarjetas Visa Caja Chica. Asimismo autorizamos a debitar PESOS ${cLetras} ($ ${cNum}), en concepto de comisiones correspondientes a este manejo de nuestra Cuenta Fiscal N° 1183/7. Cuenta Raíz : 1123536304 CUIT del Organismo: 30665708825`;
+    }
   }
 
   agregarItem('1865');
+  actualizarNotaBanco();
 </script>
 </body>
 </html>
