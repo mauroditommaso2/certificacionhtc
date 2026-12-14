@@ -37,22 +37,14 @@ function formatearMoneda(valor) {
 }
 
 function calcularGanancias(datos) {
-  if (datos.codigoGan === 'EXE') {
-    return { monto: 0, detalle: 'Concepto marcado como Exento / No alcanzado.' };
-  }
+  if (datos.codigoGan === 'EXE') return { monto: 0, detalle: 'Concepto Exento / No alcanzado.' };
   if (datos.esMonotributo) {
     const acumuladoTotal = datos.pagosAcumulados12Meses + datos.totalFactura;
     const tope = PARAMETROS_FISCALES.TOPE_MONOTRIBUTO_BIENES;
     if (acumuladoTotal > tope) {
-      return {
-        monto: datos.totalFactura * 0.35,
-        detalle: `RG 2616 / Ley 27.743: Supera tope anual (${formatearMoneda(tope)}). Aplica 35% sobre factura.`
-      };
+      return { monto: datos.totalFactura * 0.35, detalle: `RG 2616 / Ley 27.743: Supera tope anual (${formatearMoneda(tope)}). Aplica 35%.` };
     }
-    return {
-      monto: 0,
-      detalle: `Monotributista dentro del tope anual (${formatearMoneda(acumuladoTotal)} / ${formatearMoneda(tope)}).`
-    };
+    return { monto: 0, detalle: `Monotributista dentro del tope anual (${formatearMoneda(acumuladoTotal)} / ${formatearMoneda(tope)}).` };
   }
   const regla = PARAMETROS_FISCALES.GANANCIAS_MINIMOS[datos.codigoGan];
   const baseFactura = datos.netoGravado + datos.noGravado;
@@ -62,19 +54,15 @@ function calcularGanancias(datos) {
     const alicuota = datos.tipoContribuyente === 'juridica' ? 0.25 : 0.28;
     const retencionBruta = baseFactura * alicuota;
     const minNoInsc = datos.codigoGan === 'ABU' ? PARAMETROS_FISCALES.RETENCION_MINIMA_ALQUILER_NO_INSC : PARAMETROS_FISCALES.RETENCION_MINIMA_GANANCIAS;
-    const montoFinal = retencionBruta >= minNoInsc ? retencionBruta : 0;
     return {
-      monto: montoFinal,
+      monto: retencionBruta >= minNoInsc ? retencionBruta : 0,
       detalle: `No inscripto (${(alicuota * 100).toFixed(0)}% s/ ${formatearMoneda(baseFactura)} sin mínimo).`
     };
   }
 
   const baseSujeta = baseAcumuladaMes - regla.minimo;
   if (baseSujeta <= 0) {
-    return {
-      monto: 0,
-      detalle: `Base acumulada (${formatearMoneda(baseAcumuladaMes)}) no supera mínimo de ${formatearMoneda(regla.minimo)}.`
-    };
+    return { monto: 0, detalle: `Base acumulada (${formatearMoneda(baseAcumuladaMes)}) no supera mínimo de ${formatearMoneda(regla.minimo)}.` };
   }
 
   let retencionCalculada = 0;
@@ -90,52 +78,35 @@ function calcularGanancias(datos) {
   }
 
   const retencionNeta = Math.max(0, retencionCalculada - datos.retencionesPreviasMes);
-  const montoFinal = retencionNeta >= PARAMETROS_FISCALES.RETENCION_MINIMA_GANANCIAS ? retencionNeta : 0;
-
   return {
-    monto: montoFinal,
+    monto: retencionNeta >= PARAMETROS_FISCALES.RETENCION_MINIMA_GANANCIAS ? retencionNeta : 0,
     detalle: `${explicacionEscala} s/ ${formatearMoneda(baseSujeta)} (Mín. ${formatearMoneda(regla.minimo)} | Ret. previas: ${formatearMoneda(datos.retencionesPreviasMes)}).`
   };
 }
+
 function calcularIIBB(datos) {
-  if (datos.regimenSimplificadoIIBB) {
-    return { monto: 0, detalle: 'Excluido por Régimen Simplificado de Ingresos Brutos ARBA.' };
-  }
-  if (!datos.alicuotaIIBB || datos.alicuotaIIBB <= 0) {
-    return { monto: 0, detalle: 'Alícuota de padrón ARBA (RN 37/2025) en 0,00%.' };
-  }
+  if (datos.regimenSimplificadoIIBB) return { monto: 0, detalle: 'Excluido por Régimen Simplificado IIBB ARBA.' };
+  if (!datos.alicuotaIIBB || datos.alicuotaIIBB <= 0) return { monto: 0, detalle: 'Alícuota de padrón ARBA (RN 37/2025) en 0,00%.' };
   const baseSinIVA = datos.esMonotributo ? datos.totalFactura : (datos.netoGravado + datos.noGravado);
   const coef = datos.tipoContribuyenteIIBB === 'convenio' ? (datos.coeficienteCM || 1) : 1;
   const baseImponible = baseSinIVA * coef;
-  const montoFinal = baseImponible * (datos.alicuotaIIBB / 100);
-
   return {
-    monto: montoFinal,
+    monto: baseImponible * (datos.alicuotaIIBB / 100),
     detalle: `RN 37/2025: ${datos.alicuotaIIBB.toFixed(2)}% s/ ${formatearMoneda(baseImponible)} (${datos.tipoContribuyenteIIBB === 'convenio' ? 'CM Coef: ' + coef : 'Directo'}).`
   };
 }
 
 function calcularIVA(datos) {
-  if (!datos.esTesoreria) {
-    return { monto: 0, detalle: 'No corresponde: Pago por Fondo Permanente / Caja Chica (Solo aplica si es por TGP).' };
-  }
-  if (datos.codigoIVA === 'EXE') {
-    return { monto: 0, detalle: 'Operación exenta / no alcanzada por retención de IVA.' };
-  }
+  if (!datos.esTesoreria) return { monto: 0, detalle: 'No corresponde: Pago por Fondo Permanente (Solo aplica si es por TGP).' };
+  if (datos.codigoIVA === 'EXE') return { monto: 0, detalle: 'Operación exenta / no alcanzada por retención de IVA.' };
   if (datos.esMonotributo) {
     const acumuladoTotal = datos.pagosAcumulados12Meses + datos.totalFactura;
-    const tope = PARAMETROS_FISCALES.TOPE_MONOTRIBUTO_BIENES;
-    if (acumuladoTotal > tope) {
-      return {
-        monto: datos.totalFactura * 0.21,
-        detalle: `RG 2616 / Ley 27.743: Supera tope anual. Retención 21% s/ total factura.`
-      };
+    if (acumuladoTotal > PARAMETROS_FISCALES.TOPE_MONOTRIBUTO_BIENES) {
+      return { monto: datos.totalFactura * 0.21, detalle: 'RG 2616 / Ley 27.743: Supera tope anual. Retención 21% s/ total.' };
     }
     return { monto: 0, detalle: 'Monotributista dentro del tope anual (no discrimina IVA).' };
   }
-  if (datos.importeIVA <= 0) {
-    return { monto: 0, detalle: 'La factura no registra importe de IVA discriminado.' };
-  }
+  if (datos.importeIVA <= 0) return { monto: 0, detalle: 'La factura no registra importe de IVA discriminado.' };
 
   const porcentajesIVA = {
     CVB: { factor: 0.50, desc: 'Compra-venta bienes (50% del IVA - RG 2854)' },
@@ -144,22 +115,16 @@ function calcularIVA(datos) {
     TIA: { factor: 0.80, desc: 'Transporte / Otros servicios (80% del IVA - RG 2854)' },
     LSR: { factor: 1.00, desc: 'Limpieza / Seguridad (100% del IVA - RG 3164)' }
   };
-
   const regla = porcentajesIVA[datos.codigoIVA] || porcentajesIVA.CVB;
-  const montoFinal = datos.importeIVA * regla.factor;
-
   return {
-    monto: montoFinal,
+    monto: datos.importeIVA * regla.factor,
     detalle: `${regla.desc} s/ IVA de ${formatearMoneda(datos.importeIVA)}.`
   };
 }
 
 function calcularSUSS(datos) {
   if (datos.codigoSUSS === 'EXE' || datos.esMonotributo) {
-    return {
-      monto: 0,
-      detalle: datos.esMonotributo ? 'Monotributista excluido de retención SUSS.' : 'Régimen SUSS marcado como Exento.'
-    };
+    return { monto: 0, detalle: datos.esMonotributo ? 'Monotributista excluido de SUSS.' : 'Régimen SUSS Exento.' };
   }
   const baseImponible = datos.netoGravado + datos.noGravado;
   const regimenesSUSS = {
@@ -169,18 +134,14 @@ function calcularSUSS(datos) {
     ECI: { alic: 0.012, desc: 'Contratistas / Construcción < $1.500.000 (1,20% - RG 2682)' },
     ECA: { alic: 0.025, desc: 'Contratistas / Construcción >= $1.500.000 (2,50% - RG 2682)' }
   };
-
   let codEfectivo = datos.codigoSUSS;
   if (datos.codigoSUSS === 'ECI' || datos.codigoSUSS === 'ECA') {
     codEfectivo = datos.totalFactura >= 1500000 ? 'ECA' : 'ECI';
   }
-
   const regla = regimenesSUSS[codEfectivo];
   const retencionBruta = baseImponible * regla.alic;
-  const montoFinal = retencionBruta >= PARAMETROS_FISCALES.RETENCION_MINIMA_SUSS ? retencionBruta : 0;
-
   return {
-    monto: montoFinal,
+    monto: retencionBruta >= PARAMETROS_FISCALES.RETENCION_MINIMA_SUSS ? retencionBruta : 0,
     detalle: `${regla.desc} s/ ${formatearMoneda(baseImponible)} (Mín. retención $400).`
   };
 }
@@ -236,20 +197,15 @@ function ejecutarCalculoRetenciones() {
 
   document.getElementById('res-gan-monto').textContent = formatearMoneda(resGAN.monto);
   document.getElementById('res-gan-detalle').textContent = resGAN.detalle;
-
   document.getElementById('res-iibb-monto').textContent = formatearMoneda(resIIBB.monto);
   document.getElementById('res-iibb-detalle').textContent = resIIBB.detalle;
-
   document.getElementById('res-iva-monto').textContent = formatearMoneda(resIVA.monto);
   document.getElementById('res-iva-detalle').textContent = resIVA.detalle;
-
   document.getElementById('res-suss-monto').textContent = formatearMoneda(resSUSS.monto);
   document.getElementById('res-suss-detalle').textContent = resSUSS.detalle;
-
   document.getElementById('res-total-retenciones').textContent = formatearMoneda(totalRetenciones);
   document.getElementById('res-neto-pagar').textContent = formatearMoneda(netoAPagar);
 }
-
 function copiarTextoRapido(texto, btnId) {
   navigator.clipboard.writeText(texto).then(() => {
     const btn = document.getElementById(btnId);
@@ -277,7 +233,7 @@ function cargarPadronArbaTxt(evento) {
         }
       }
     });
-    document.getElementById('estado-padron-arba').textContent = `Padrón cargado (${contador.toLocaleString('es-AR')} CUITs).`;
+    document.getElementById('estado-padron-arba').textContent = 'Padrón cargado (' + contador.toLocaleString('es-AR') + ' CUITs).';
     buscarCuitEnPadronMemoria();
   };
   lector.readAsText(archivo);
@@ -287,7 +243,7 @@ function buscarCuitEnPadronMemoria() {
   const cuitInput = (document.getElementById('ret-cuit-proveedor').value || '').replace(/\D/g, '');
   if (cuitInput.length === 11 && padronArbaEnMemoria[cuitInput] !== undefined) {
     document.getElementById('ret-alicuota-iibb').value = padronArbaEnMemoria[cuitInput];
-    document.getElementById('estado-padron-arba').textContent = `Alícuota encontrada: ${padronArbaEnMemoria[cuitInput]}%`;
+    document.getElementById('estado-padron-arba').textContent = 'Alícuota encontrada: ' + padronArbaEnMemoria[cuitInput] + '%';
     ejecutarCalculoRetenciones();
   }
 }
@@ -304,15 +260,76 @@ function copiarResumenRetenciones() {
 
   const texto = [
     'LIQUIDACIÓN DE RETENCIONES - H. TRIBUNAL DE CUENTAS PBA',
-    `CUIT Proveedor: ${cuit}`,
-    `Total Factura: ${formatearMoneda(parseFloat(total))}`,
-    `Ganancias (RG 830): ${gan}`,
-    `Ingresos Brutos (ARBA): ${iibb}`,
-    `IVA (RG 2854/3887): ${iva}`,
-    `SUSS (RG 1784/Esp.): ${suss}`,
-    `TOTAL RETENCIONES: ${totRet}`,
-    `NETO A PAGAR: ${neto}`
+    'CUIT Proveedor: ' + cuit,
+    'Total Factura: ' + formatearMoneda(parseFloat(total)),
+    'Ganancias (RG 830): ' + gan,
+    'Ingresos Brutos (ARBA): ' + iibb,
+    'IVA (RG 2854/3887): ' + iva,
+    'SUSS (RG 1784/Esp.): ' + suss,
+    'TOTAL RETENCIONES: ' + totRet,
+    'NETO A PAGAR: ' + neto
   ].join('\n');
-
   copiarTextoRapido(texto, 'btn-copiar-resumen');
 }
+
+function abrirSolapaCalculoRetenciones(boton) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activa', 'active'));
+  if (boton) boton.classList.add('activa');
+
+  const panelNuevo = document.getElementById('panel-calculo-retenciones');
+  if (!panelNuevo) return;
+
+  const hermanos = Array.from(panelNuevo.parentElement.children);
+  hermanos.forEach(el => {
+    if (!el.classList.contains('tabs') && el.id !== 'panel-calculo-retenciones') {
+      el.style.display = 'none';
+      el.classList.remove('activa', 'active');
+    }
+  });
+  panelNuevo.style.display = 'block';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const css = [
+    '.retenciones-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; margin-top: 15px; }',
+    '@media (max-width: 960px) { .retenciones-layout { grid-template-columns: 1fr; } }',
+    '.ret-seccion { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px; }',
+    '.ret-seccion h3 { margin: 0 0 12px 0; font-size: 0.95rem; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; text-transform: uppercase; }',
+    '.ret-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }',
+    '.ret-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }',
+    '.ret-seccion label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 4px; }',
+    '.ret-seccion input[type="text"], .ret-seccion input[type="number"], .ret-seccion select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; }',
+    '.ret-desglose-bar { display: flex; justify-content: space-between; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 0.88rem; color: #334155; }',
+    '.arba-helper-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; }',
+    '.arba-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }',
+    '.btn-arba { background: #1d4ed8; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; text-decoration: none; display: inline-block; }',
+    '.btn-arba-sec { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; }',
+    '.cuadro-resumen-card { background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 20px; position: sticky; top: 20px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15); }',
+    '.cuadro-resumen-card h3 { margin: 0 0 16px 0; font-size: 1.05rem; border-bottom: 1px solid #334155; padding-bottom: 10px; color: #38bdf8; }',
+    '.resumen-item { background: #1e293b; border-radius: 8px; padding: 12px; margin-bottom: 10px; }',
+    '.resumen-item-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1rem; }',
+    '.resumen-item-detalle { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; line-height: 1.3; }',
+    '.resumen-totales { border-top: 2px solid #334155; margin-top: 14px; padding-top: 14px; }',
+    '.resumen-fila-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; color: #fbbf24; margin-bottom: 8px; }',
+    '.resumen-fila-neto { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: #4ade80; background: #064e3b; padding: 10px 12px; border-radius: 8px; }',
+    '.switch-tesoreria { display: flex !important; align-items: center; gap: 8px; background: #fef3c7; border: 1px solid #fde68a; color: #92400e !important; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; margin-top: 10px; cursor: pointer; }'
+  ].join('\n');
+
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const onclickAttr = btn.getAttribute('onclick') || '';
+    if (!onclickAttr.includes('abrirSolapaCalculoRetenciones')) {
+      btn.addEventListener('click', () => {
+        const panelNuevo = document.getElementById('panel-calculo-retenciones');
+        if (panelNuevo) {
+          panelNuevo.style.display = 'none';
+          Array.from(panelNuevo.parentElement.children).forEach(el => {
+            if (el.id !== 'panel-calculo-retenciones') el.style.display = '';
+          });
+        }
+      });
+    }
+  });
+});
