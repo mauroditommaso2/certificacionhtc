@@ -370,7 +370,11 @@ function seleccionarRetencion(tipo, btn) {
   btn.classList.add('activo');
 
   const esQuincenal = (tipo === 'Ganancias' || tipo === 'SUSS');
+  const esSac = (tipo === 'sobre SAC');
+
   document.getElementById('bloque-quincena').classList.toggle('oculto', !esQuincenal);
+  document.getElementById('bloque-sac').classList.toggle('oculto', !esSac);
+  document.getElementById('bloque-mes').classList.toggle('oculto', esSac);
 
   actualizarNotaRetenciones();
 }
@@ -384,16 +388,23 @@ function actualizarNotaRetenciones() {
   const mes = document.getElementById('ret-mes').value;
   const anio = document.getElementById('ret-anio').value.trim() || '2026';
   const quincena = document.getElementById('ret-quincena').value;
-  const esQuincenal = (tipoRetencion === 'Ganancias' || tipoRetencion === 'SUSS');
+  const periodoSac = document.getElementById('ret-sac').value;
 
-  // Si empieza con "sobre", no lleva "de" adelante
+  const esQuincenal = (tipoRetencion === 'Ganancias' || tipoRetencion === 'SUSS');
+  const esSac = (tipoRetencion === 'sobre SAC');
+
   const conectorConcepto = tipoRetencion.toLowerCase().startsWith('sobre ')
     ? tipoRetencion
     : `de ${tipoRetencion}`;
 
-  const textoPeriodo = esQuincenal
-    ? `de la ${quincena} de ${mes} ${anio}`
-    : `del mes de ${mes} ${anio}`;
+  let textoPeriodo = '';
+  if (esSac) {
+    textoPeriodo = `${periodoSac} ${anio}`;
+  } else if (esQuincenal) {
+    textoPeriodo = `de la ${quincena} de ${mes} ${anio}`;
+  } else {
+    textoPeriodo = `del mes de ${mes} ${anio}`;
+  }
 
   const rawMonto = parsearNumeroAR(document.getElementById('ret-importe').value);
   const tieneDatos = !isNaN(rawMonto) && rawMonto > 0;
