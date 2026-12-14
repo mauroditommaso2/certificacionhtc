@@ -1,0 +1,56 @@
+body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
+.contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 660px; }
+
+.tabs { display: flex; border-bottom: 2px solid #e2e6ea; margin-bottom: 22px; gap: 6px; }
+.tab-btn { flex: 1; padding: 12px 10px; border: none; background: transparent; cursor: pointer; font-weight: 700; font-size: 0.95rem; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; border-radius: 6px 6px 0 0; }
+.tab-btn:hover { color: #0066cc; background-color: #f8faff; }
+.tab-btn.activa { color: #0066cc; border-bottom-color: #0066cc; background-color: #f0f7ff; }
+.tab-panel { display: none; }
+.tab-panel.activa { display: block; }
+
+h2 { margin-top: 0; font-size: 1.2rem; color: #222; }
+.grupo { margin-bottom: 18px; }
+label { display: block; margin-bottom: 5px; font-weight: 600; color: #444; font-size: 0.85rem; }
+
+.selector-tipo { display: flex; gap: 10px; margin-bottom: 18px; }
+.btn-tipo { flex: 1; padding: 10px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #444; font-size: 0.9rem; transition: 0.2s; }
+.btn-tipo.activo { border-color: #0066cc; background-color: #e6f0fa; color: #0066cc; }
+
+.barra-agregar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.btn-agregar { flex: 1; min-width: 180px; padding: 10px; border: 2px dashed #0066cc; background: #f0f7ff; color: #0066cc; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
+.btn-agregar:hover { background: #e0efff; }
+
+.bloque-item { background: #f8f9fa; border: 1px solid #dce1e7; border-radius: 8px; padding: 14px; margin-bottom: 12px; position: relative; }
+.item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+.item-titulo { font-weight: 700; font-size: 0.9rem; color: #0066cc; }
+.item-acciones { display: flex; gap: 6px; }
+
+.btn-duplicar { background: #e6f0fa; color: #0066cc; border: 1px solid #b8daff; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+.btn-duplicar:hover { background: #cce5ff; }
+.btn-eliminar { background: #ffeded; color: #cc0000; border: 1px solid #f5c2c2; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+.btn-eliminar:hover { background: #ffcccc; }
+
+.fila-inputs { display: flex; gap: 12px; flex-wrap: wrap; }
+.campo { flex: 1; min-width: 170px; }
+input[type="date"], input[type="text"], select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.92rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
+input:focus, select:focus { outline: none; border-color: #0066cc; }
+input[readonly] { background-color: #eef1f5; color: #555; font-weight: 600; }
+
+.resumen-cajas { background: #eef5fc; border: 1px solid #b8daff; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem; color: #004085; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.alerta-comision { margin-top: 8px; margin-bottom: 12px; padding: 10px 12px; border-radius: 5px; font-size: 0.88rem; font-weight: 700; display: none; }
+.alerta-error { background-color: #ffeaea; color: #b71c1c; border: 2px solid #f5c6cb; display: block; }
+.alerta-ok { background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c3e6cb; display: block; }
+
+textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; text-align: justify; }
+.textarea-pre { white-space: pre-wrap; }
+.textarea-wrap { white-space: pre-wrap; }
+
+.acciones-finales { display: flex; gap: 10px; margin-top: 10px; }
+.btn-copiar { flex: 3; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.btn-copiar:hover { background-color: #0052a3; }
+.btn-copiar.copiado { background-color: #28a745; }
+.btn-limpiar { flex: 1; padding: 12px; background-color: #e9ecef; color: #495057; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.btn-limpiar:hover { background-color: #dde2e6; }
+
+.placeholder-solapa { background: #f8f9fa; border: 2px dashed #ccc; border-radius: 8px; padding: 40px 20px; text-align: center; color: #666; }
+.oculto { display: none; }
