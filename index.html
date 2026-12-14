@@ -6,24 +6,35 @@
   <title>Certificación de Acreditación de Fondos</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
-    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 620px; }
     h2 { margin-top: 0; font-size: 1.25rem; color: #222; }
     .grupo { margin-bottom: 18px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; font-size: 0.9rem; }
-    .botones-cuenta { display: flex; gap: 10px; }
-    .btn-cuenta { flex: 1; padding: 10px 8px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #444; font-size: 0.88rem; transition: all 0.2s; }
-    .btn-cuenta.activo { border-color: #0066cc; background-color: #e6f0fa; color: #0066cc; }
-    .bloque-cuenta { background: #f8f9fa; border: 1px solid #e2e6ea; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-    .bloque-cuenta h3 { margin: 0 0 12px 0; font-size: 0.95rem; color: #0066cc; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; color: #444; font-size: 0.85rem; }
+    
+    /* Botones para agregar filas */
+    .barra-agregar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    .btn-agregar { flex: 1; min-width: 180px; padding: 10px; border: 2px dashed #0066cc; background: #f0f7ff; color: #0066cc; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
+    .btn-agregar:hover { background: #e0efff; }
+
+    /* Tarjeta de cada acreditación */
+    .bloque-item { background: #f8f9fa; border: 1px solid #dce1e7; border-radius: 8px; padding: 14px; margin-bottom: 12px; position: relative; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .item-titulo { font-weight: 700; font-size: 0.9rem; color: #0066cc; }
+    .btn-eliminar { background: #ffeded; color: #cc0000; border: 1px solid #f5c2c2; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+    .btn-eliminar:hover { background: #ffcccc; }
+
     .fila-inputs { display: flex; gap: 12px; flex-wrap: wrap; }
-    .campo { flex: 1; min-width: 180px; }
-    input[type="date"], input[type="text"] { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
-    input:focus { outline: none; border-color: #0066cc; }
-    textarea { width: 100%; height: 220px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.92rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
-    .btn-copiar { width: 100%; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .campo { flex: 1; min-width: 170px; }
+    input[type="date"], input[type="text"], select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.92rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
+    input:focus, select:focus { outline: none; border-color: #0066cc; }
+
+    textarea { width: 100%; height: 240px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
+    .acciones-finales { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-copiar { flex: 3; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
     .btn-copiar:hover { background-color: #0052a3; }
     .btn-copiar.copiado { background-color: #28a745; }
-    .oculto { display: none; }
+    .btn-limpiar { flex: 1; padding: 12px; background-color: #e9ecef; color: #495057; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .btn-limpiar:hover { background-color: #dde2e6; }
   </style>
 </head>
 <body>
@@ -31,65 +42,84 @@
 <div class="contenedor">
   <h2>Certificación de Acreditación (SIGAF)</h2>
 
-  <div class="grupo">
-    <label>1. Elegí la/s cuenta/s:</label>
-    <div class="botones-cuenta">
-      <button type="button" class="btn-cuenta activo" onclick="seleccionarModo('1865', this)">1865/4 (Multas)</button>
-      <button type="button" class="btn-cuenta" onclick="seleccionarModo('108', this)">108/9 (Fallos)</button>
-      <button type="button" class="btn-cuenta" onclick="seleccionarModo('ambas', this)">Las 2 cuentas</button>
-    </div>
-  </div>
+  <div id="lista-items"></div>
 
-  <div id="bloque-1865" class="bloque-cuenta">
-    <h3>Cuenta 1865/4 “HTC INGRESOS POR MULTAS”</h3>
-    <div class="fila-inputs">
-      <div class="campo">
-        <label for="fecha1865">Fecha:</label>
-        <input type="date" id="fecha1865" onchange="actualizarNota()">
-      </div>
-      <div class="campo">
-        <label for="importe1865">Importe ($):</label>
-        <input type="text" id="importe1865" placeholder="Ej: 150000 o 150000,50" oninput="actualizarNota()">
-      </div>
-    </div>
-  </div>
-
-  <div id="bloque-108" class="bloque-cuenta oculto">
-    <h3>Cuenta 108/9 “HTC INGRESOS POR FALLOS”</h3>
-    <div class="fila-inputs">
-      <div class="campo">
-        <label for="fecha108">Fecha:</label>
-        <input type="date" id="fecha108" onchange="actualizarNota()">
-      </div>
-      <div class="campo">
-        <label for="importe108">Importe ($):</label>
-        <input type="text" id="importe108" placeholder="Ej: 80000 o 80000,25" oninput="actualizarNota()">
-      </div>
-    </div>
+  <div class="barra-agregar">
+    <button type="button" class="btn-agregar" onclick="agregarItem('1865')">+ Agregar 1865/4 (Multas)</button>
+    <button type="button" class="btn-agregar" onclick="agregarItem('108')">+ Agregar 108/9 (Fallos)</button>
   </div>
 
   <div class="grupo">
-    <label for="nota">2. Nota generada:</label>
+    <label for="nota">Nota generada:</label>
     <textarea id="nota" readonly></textarea>
-    <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
+    <div class="acciones-finales">
+      <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
+      <button type="button" class="btn-limpiar" onclick="reiniciarTodo()">Limpiar</button>
+    </div>
   </div>
 </div>
 
 <script>
-  let modoSeleccionado = '1865';
+  const CUENTAS = {
+    '1865': 'Cuenta 1865/4 “HTC INGRESOS POR MULTAS”',
+    '108': 'Cuenta 108/9 “HTC INGRESOS POR FALLOS”'
+  };
 
-  function seleccionarModo(modo, boton) {
-    modoSeleccionado = modo;
-    document.querySelectorAll('.btn-cuenta').forEach(btn => btn.classList.remove('activo'));
-    boton.classList.add('activo');
-
-    const b1865 = document.getElementById('bloque-1865');
-    const b108 = document.getElementById('bloque-108');
-
-    b1865.classList.toggle('oculto', modo === '108');
-    b108.classList.toggle('oculto', modo === '1865');
+  function agregarItem(tipoCuenta = '1865') {
+    const contenedor = document.getElementById('lista-items');
+    const div = document.createElement('div');
+    div.className = 'bloque-item';
+    div.innerHTML = `
+      <div class="item-header">
+        <span class="item-titulo">${CUENTAS[tipoCuenta]}</span>
+        <button type="button" class="btn-eliminar" onclick="eliminarItem(this)" title="Quitar">×</button>
+      </div>
+      <div class="fila-inputs">
+        <div class="campo">
+          <label>Cuenta:</label>
+          <select class="sel-cuenta" onchange="cambiarCuenta(this)">
+            <option value="1865" ${tipoCuenta === '1865' ? 'selected' : ''}>1865/4 (Multas)</option>
+            <option value="108" ${tipoCuenta === '108' ? 'selected' : ''}>108/9 (Fallos)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Fecha:</label>
+          <input type="date" class="inp-fecha" onchange="actualizarNota()">
+        </div>
+        <div class="campo">
+          <label>Importe ($):</label>
+          <input type="text" class="inp-importe" placeholder="Ej: 150000,50" oninput="actualizarNota()">
+        </div>
+      </div>
+    `;
+    contenedor.appendChild(div);
+    actualizarBotonesEliminar();
     actualizarNota();
   }
+  function cambiarCuenta(select) {
+    const bloque = select.closest('.bloque-item');
+    bloque.querySelector('.item-titulo').textContent = CUENTAS[select.value];
+    actualizarNota();
+  }
+
+  function eliminarItem(btn) {
+    btn.closest('.bloque-item').remove();
+    actualizarBotonesEliminar();
+    actualizarNota();
+  }
+
+  function actualizarBotonesEliminar() {
+    const items = document.querySelectorAll('.bloque-item');
+    items.forEach(item => {
+      item.querySelector('.btn-eliminar').style.display = items.length > 1 ? 'inline-block' : 'none';
+    });
+  }
+
+  function reiniciarTodo() {
+    document.getElementById('lista-items').innerHTML = '';
+    agregarItem('1865');
+  }
+
   function formatearFecha(valorFecha) {
     if (!valorFecha) return 'XX/XX/XXXX';
     const p = valorFecha.split('-');
@@ -166,22 +196,21 @@
   }
 
   function actualizarNota() {
-    const f1865 = formatearFecha(document.getElementById('fecha1865').value);
-    const d1865 = procesarImporte(document.getElementById('importe1865').value);
-    const f108 = formatearFecha(document.getElementById('fecha108').value);
-    const d108 = procesarImporte(document.getElementById('importe108').value);
-
-    const encabezado = modoSeleccionado === 'ambas'
+    const items = document.querySelectorAll('.bloque-item');
+    const encabezado = items.length > 1
       ? 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICAN las siguientes acreditaciones de fondos:'
       : 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICA la siguiente acreditación de fondos:';
 
     let cuerpo = '';
-    if (modoSeleccionado === '1865' || modoSeleccionado === 'ambas') {
-      cuerpo += `-\tCuenta 1865/4 “HTC INGRESOS POR MULTAS”\nFecha: \t\t${f1865}\nImporte: \t$${d1865.numeroFormateado ? ' ' + d1865.numeroFormateado : ''} (PESOS ${d1865.letras})\n`;
-    }
-    if (modoSeleccionado === '108' || modoSeleccionado === 'ambas') {
-      cuerpo += `-\tCuenta 108/9 “HTC INGRESOS POR FALLOS”\nFecha: \t\t${f108}\nImporte: \t$${d108.numeroFormateado ? ' ' + d108.numeroFormateado : ''} (PESOS ${d108.letras})\n`;
-    }
+    items.forEach(item => {
+      const tipo = item.querySelector('.sel-cuenta').value;
+      const fecha = formatearFecha(item.querySelector('.inp-fecha').value);
+      const imp = procesarImporte(item.querySelector('.inp-importe').value);
+      
+      cuerpo += `-\t${CUENTAS[tipo]}\n`;
+      cuerpo += `Fecha: \t\t${fecha}\n`;
+      cuerpo += `Importe: \t$${imp.numeroFormateado ? ' ' + imp.numeroFormateado : ''} (PESOS ${imp.letras})\n`;
+    });
 
     document.getElementById('nota').value = `${encabezado}\n${cuerpo}Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).`;
   }
@@ -195,7 +224,8 @@
     });
   }
 
-  actualizarNota();
+  // Arranca con 1 fila por defecto
+  agregarItem('1865');
 </script>
 </body>
 </html>
