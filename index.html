@@ -78,15 +78,67 @@
     </div>
   </div>
 
-  <!-- SOLAPA 3: RETENCIONES -->
+   <!-- SOLAPA 3: RETENCIONES -->
   <div id="panel-retenciones" class="tab-panel">
-    <h2>Retenciones</h2>
-    <div class="placeholder-solapa">
-      <p><strong>Sección lista para configurar</strong></p>
-      <p>Pasame el modelo de texto o cálculo que necesitás acá para dejarlo funcionando.</p>
+    <h2>Liquidación de Retenciones</h2>
+
+    <div class="grupo">
+      <label>1. Tipo de retención:</label>
+      <div class="selector-tipo" style="flex-wrap: wrap;">
+        <button type="button" class="btn-tipo activo" onclick="seleccionarRetencion('Ganancias', this)">Ganancias</button>
+        <button type="button" class="btn-tipo" onclick="seleccionarRetencion('SUSS', this)">SUSS</button>
+        <button type="button" class="btn-tipo" onclick="seleccionarRetencion('Ingresos Brutos', this)">Ingresos Brutos</button>
+        <button type="button" class="btn-tipo" onclick="seleccionarRetencion('sobre Sueldos', this)">Sobre Sueldos</button>
+      </div>
+    </div>
+
+    <div class="bloque-item">
+      <div class="fila-inputs">
+        <div class="campo" id="bloque-quincena">
+          <label>Quincena:</label>
+          <select id="ret-quincena" onchange="actualizarNotaRetenciones()">
+            <option value="primera quincena">Primera Quincena</option>
+            <option value="segunda quincena">Segunda Quincena</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Mes:</label>
+          <select id="ret-mes" onchange="actualizarNotaRetenciones()">
+            <option value="Enero">Enero</option>
+            <option value="Febrero">Febrero</option>
+            <option value="Marzo">Marzo</option>
+            <option value="Abril">Abril</option>
+            <option value="Mayo">Mayo</option>
+            <option value="Junio">Junio</option>
+            <option value="Julio">Julio</option>
+            <option value="Agosto">Agosto</option>
+            <option value="Septiembre">Septiembre</option>
+            <option value="Octubre">Octubre</option>
+            <option value="Noviembre" selected>Noviembre</option>
+            <option value="Diciembre">Diciembre</option>
+          </select>
+        </div>
+        <div class="campo" style="max-width: 110px;">
+          <label>Año:</label>
+          <input type="text" id="ret-anio" value="2026" maxlength="4" oninput="actualizarNotaRetenciones()">
+        </div>
+        <div class="campo">
+          <label for="ret-importe">Importe ($):</label>
+          <input type="text" id="ret-importe" placeholder="Ej: 9.900" oninput="enmascararInput(this, true); actualizarNotaRetenciones();">
+        </div>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <label for="nota-retenciones">Nota generada:</label>
+      <textarea id="nota-retenciones" class="textarea-wrap" readonly></textarea>
+      <div class="acciones-finales">
+        <button type="button" class="btn-copiar" id="btnCopiarRet" onclick="copiarTexto('nota-retenciones', this)">Copiar nota</button>
+        <button type="button" class="btn-limpiar" onclick="limpiarRetenciones()">Limpiar</button>
+      </div>
     </div>
   </div>
-</div>
+
 
 <script src="app.js"></script>
 </body>
