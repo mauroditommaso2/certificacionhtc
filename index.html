@@ -3,11 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Certificación de Acreditación de Fondos</title>
+  <title>Gestión Administrativa - Generador de Notas</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
-    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 620px; }
-    h2 { margin-top: 0; font-size: 1.25rem; color: #222; }
+    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 640px; }
+    
+    /* Barra de solapas superior */
+    .tabs { display: flex; border-bottom: 2px solid #e2e6ea; margin-bottom: 22px; gap: 6px; }
+    .tab-btn { flex: 1; padding: 12px 10px; border: none; background: transparent; cursor: pointer; font-weight: 700; font-size: 0.95rem; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s; border-radius: 6px 6px 0 0; }
+    .tab-btn:hover { color: #0066cc; background-color: #f8faff; }
+    .tab-btn.activa { color: #0066cc; border-bottom-color: #0066cc; background-color: #f0f7ff; }
+    .tab-panel { display: none; }
+    .tab-panel.activa { display: block; }
+
+    h2 { margin-top: 0; font-size: 1.2rem; color: #222; }
     .grupo { margin-bottom: 18px; }
     label { display: block; margin-bottom: 5px; font-weight: 600; color: #444; font-size: 0.85rem; }
     
@@ -39,31 +48,69 @@
     .btn-copiar.copiado { background-color: #28a745; }
     .btn-limpiar { flex: 1; padding: 12px; background-color: #e9ecef; color: #495057; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
     .btn-limpiar:hover { background-color: #dde2e6; }
+
+    .placeholder-solapa { background: #f8f9fa; border: 2px dashed #ccc; border-radius: 8px; padding: 40px 20px; text-align: center; color: #666; }
   </style>
 </head>
 <body>
 
 <div class="contenedor">
-  <h2>Certificación de Acreditación (SIGAF)</h2>
-
-  <div id="lista-items"></div>
-
-  <div class="barra-agregar">
-    <button type="button" class="btn-agregar" onclick="agregarItem('1865')">+ Agregar 1865/4 (Multas)</button>
-    <button type="button" class="btn-agregar" onclick="agregarItem('108')">+ Agregar 108/9 (Fallos)</button>
+  <!-- Navegación por solapas -->
+  <div class="tabs">
+    <button type="button" class="tab-btn activa" onclick="cambiarSolapa('certificaciones', this)">Certificaciones</button>
+    <button type="button" class="tab-btn" onclick="cambiarSolapa('notas-banco', this)">Notas Banco</button>
+    <button type="button" class="tab-btn" onclick="cambiarSolapa('retenciones', this)">Retenciones</button>
   </div>
 
-  <div class="grupo">
-    <label for="nota">Nota generada:</label>
-    <textarea id="nota" readonly></textarea>
-    <div class="acciones-finales">
-      <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
-      <button type="button" class="btn-limpiar" onclick="reiniciarTodo()">Limpiar</button>
+  <!-- SOLAPA 1: CERTIFICACIONES -->
+  <div id="panel-certificaciones" class="tab-panel activa">
+    <h2>Certificación de Acreditación (SIGAF)</h2>
+
+    <div id="lista-items"></div>
+
+    <div class="barra-agregar">
+      <button type="button" class="btn-agregar" onclick="agregarItem('1865')">+ Agregar 1865/4 (Multas)</button>
+      <button type="button" class="btn-agregar" onclick="agregarItem('108')">+ Agregar 108/9 (Fallos)</button>
+    </div>
+
+    <div class="grupo">
+      <label for="nota">Nota generada:</label>
+      <textarea id="nota" readonly></textarea>
+      <div class="acciones-finales">
+        <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
+        <button type="button" class="btn-limpiar" onclick="reiniciarTodo()">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLAPA 2: NOTAS BANCO -->
+  <div id="panel-notas-banco" class="tab-panel">
+    <h2>Notas Banco</h2>
+    <div class="placeholder-solapa">
+      <p><strong>Sección lista para configurar</strong></p>
+      <p>Pasame el modelo de texto y los campos que necesitás cargar acá para dejarlo funcionando.</p>
+    </div>
+  </div>
+
+  <!-- SOLAPA 3: RETENCIONES -->
+  <div id="panel-retenciones" class="tab-panel">
+    <h2>Retenciones</h2>
+    <div class="placeholder-solapa">
+      <p><strong>Sección lista para configurar</strong></p>
+      <p>Pasame el modelo de texto o cálculo que necesitás acá para dejarlo funcionando.</p>
     </div>
   </div>
 </div>
 
 <script>
+  function cambiarSolapa(idSolapa, boton) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activa'));
+    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('activa'));
+    
+    boton.classList.add('activa');
+    document.getElementById(`panel-${idSolapa}`).classList.add('activa');
+  }
+
   const CUENTAS = {
     '1865': 'Cuenta 1865/4 “HTC INGRESOS POR MULTAS”',
     '108': 'Cuenta 108/9 “HTC INGRESOS POR FALLOS”'
@@ -103,7 +150,6 @@
     actualizarBotonesEliminar();
     actualizarNota();
   }
-
   function duplicarItem(btn) {
     const bloque = btn.closest('.bloque-item');
     const tipo = bloque.querySelector('.sel-cuenta').value;
@@ -111,6 +157,7 @@
     const importe = bloque.querySelector('.inp-importe').value;
     agregarItem(tipo, fecha, importe);
   }
+
   function cambiarCuenta(select) {
     const bloque = select.closest('.bloque-item');
     bloque.querySelector('.item-titulo').textContent = CUENTAS[select.value];
