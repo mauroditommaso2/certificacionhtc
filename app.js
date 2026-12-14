@@ -386,6 +386,11 @@ function actualizarNotaRetenciones() {
   const quincena = document.getElementById('ret-quincena').value;
   const esQuincenal = (tipoRetencion === 'Ganancias' || tipoRetencion === 'SUSS');
 
+  // Si empieza con "sobre", no lleva "de" adelante
+  const conectorConcepto = tipoRetencion.toLowerCase().startsWith('sobre ')
+    ? tipoRetencion
+    : `de ${tipoRetencion}`;
+
   const textoPeriodo = esQuincenal
     ? `de la ${quincena} de ${mes} ${anio}`
     : `del mes de ${mes} ${anio}`;
@@ -407,8 +412,7 @@ function actualizarNotaRetenciones() {
 
   document.getElementById('nota-retenciones').value = 
 `Sr. Director de Administración:
-\t\t\tPor medio de la presente solicito la liquidación de las retenciones de ${tipoRetencion} ${textoPeriodo} por un importe de PESOS ${mLetras}. ($ ${mNum}.-).`;
+\t\t\tPor medio de la presente solicito la liquidación de las retenciones ${conectorConcepto} ${textoPeriodo} por un importe de PESOS ${mLetras}. ($ ${mNum}.-).`;
 }
 
 actualizarNotaRetenciones();
-
