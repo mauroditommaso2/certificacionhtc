@@ -48,16 +48,17 @@ function enmascararInput(input, permiteDecimales = true) {
     return;
   }
 
-  // Detecta si escribiste o pegaste un punto decimal y lo convierte en coma
+  const ev = window.event;
+  // Convierte punto en coma solo si apretaste la tecla "." o pegaste un número con 1 o 2 decimales
   if (!val.includes(',')) {
-    const puntos = (val.match(/\./g) || []).length;
-    if (puntos === 1 && !/\.\d{3}$/.test(val)) {
-      val = val.replace('.', ',');
-    } else if (puntos > 1) {
+    if (ev && ev.data === '.') {
       const ultimoPunto = val.lastIndexOf('.');
-      if (!/\.\d{3}$/.test(val)) {
+      if (ultimoPunto !== -1) {
         val = val.slice(0, ultimoPunto) + ',' + val.slice(ultimoPunto + 1);
       }
+    } else if (ev && ev.inputType === 'insertFromPaste' && /\.\d{1,2}$/.test(val)) {
+      const ultimoPunto = val.lastIndexOf('.');
+      val = val.slice(0, ultimoPunto) + ',' + val.slice(ultimoPunto + 1);
     }
   }
 
@@ -67,6 +68,7 @@ function enmascararInput(input, permiteDecimales = true) {
   entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   input.value = partes.length > 1 ? `${entero},${partes[1].slice(0, 2)}` : entero;
 }
+
 
 
 function parsearNumeroAR(valor) {
