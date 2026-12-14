@@ -78,7 +78,7 @@
     </div>
   </div>
 
-  <!-- SOLAPA 3: RETENCIONES -->
+    <!-- SOLAPA 3: RETENCIONES -->
   <div id="panel-retenciones" class="tab-panel">
     <h2>Liquidación de Retenciones</h2>
 
@@ -103,7 +103,15 @@
             <option value="segunda quincena">Segunda Quincena</option>
           </select>
         </div>
-        <div class="campo">
+        <div class="campo oculto" id="bloque-sac">
+          <label>Período SAC:</label>
+          <select id="ret-sac" onchange="actualizarNotaRetenciones()">
+            <option value="primer semestre">SAC Primer Semestre</option>
+            <option value="segundo semestre">SAC Segundo Semestre</option>
+            <option value="proporcional">SAC Proporcional</option>
+          </select>
+        </div>
+        <div class="campo" id="bloque-mes">
           <label>Mes:</label>
           <select id="ret-mes" onchange="actualizarNotaRetenciones()">
             <option value="Enero">Enero</option>
@@ -140,7 +148,6 @@
       </div>
     </div>
   </div>
-
 
 <script src="app.js"></script>
 </body>
