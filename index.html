@@ -5,109 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Certificación de Acreditación de Fondos</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #f4f4f9;
-      display: flex;
-      justify-content: center;
-      padding: 30px 15px;
-      margin: 0;
-    }
-    .contenedor {
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      width: 100%;
-      max-width: 600px;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
+    .contenedor { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
     h2 { margin-top: 0; font-size: 1.25rem; color: #222; }
     .grupo { margin-bottom: 18px; }
     label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; font-size: 0.9rem; }
-    
-    /* Botones de selección */
-    .botones-cuenta {
-      display: flex;
-      gap: 10px;
-    }
-    .btn-cuenta {
-      flex: 1;
-      padding: 10px 8px;
-      border: 2px solid #ddd;
-      background: #fff;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      color: #444;
-      font-size: 0.88rem;
-      transition: all 0.2s;
-    }
-    .btn-cuenta.activo {
-      border-color: #0066cc;
-      background-color: #e6f0fa;
-      color: #0066cc;
-    }
-
-    /* Bloques de carga por cuenta */
-    .bloque-cuenta {
-      background: #f8f9fa;
-      border: 1px solid #e2e6ea;
-      border-radius: 8px;
-      padding: 15px;
-      margin-bottom: 15px;
-    }
-    .bloque-cuenta h3 {
-      margin: 0 0 12px 0;
-      font-size: 0.95rem;
-      color: #0066cc;
-    }
-    .fila-inputs {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .campo-chico { flex: 1; min-width: 130px; }
-    .campo-grande { flex: 2; min-width: 220px; }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 9px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 0.95rem;
-      box-sizing: border-box;
-    }
+    .botones-cuenta { display: flex; gap: 10px; }
+    .btn-cuenta { flex: 1; padding: 10px 8px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #444; font-size: 0.88rem; transition: all 0.2s; }
+    .btn-cuenta.activo { border-color: #0066cc; background-color: #e6f0fa; color: #0066cc; }
+    .bloque-cuenta { background: #f8f9fa; border: 1px solid #e2e6ea; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+    .bloque-cuenta h3 { margin: 0 0 12px 0; font-size: 0.95rem; color: #0066cc; }
+    .fila-inputs { display: flex; gap: 12px; flex-wrap: wrap; }
+    .campo { flex: 1; min-width: 180px; }
+    input[type="date"], input[type="text"] { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
     input:focus { outline: none; border-color: #0066cc; }
-
-    /* Área de resultado */
-    textarea {
-      width: 100%;
-      height: 220px;
-      padding: 12px;
-      border: 2px solid #ddd;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      resize: vertical;
-      box-sizing: border-box;
-      background-color: #fafafa;
-      white-space: pre;
-    }
-
-    /* Botón copiar */
-    .btn-copiar {
-      width: 100%;
-      padding: 12px;
-      background-color: #0066cc;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-    }
+    textarea { width: 100%; height: 220px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.92rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
+    .btn-copiar { width: 100%; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .btn-copiar:hover { background-color: #0052a3; }
     .btn-copiar.copiado { background-color: #28a745; }
     .oculto { display: none; }
@@ -127,40 +40,30 @@
     </div>
   </div>
 
-  <!-- Campos Cuenta 1865/4 -->
   <div id="bloque-1865" class="bloque-cuenta">
     <h3>Cuenta 1865/4 “HTC INGRESOS POR MULTAS”</h3>
     <div class="fila-inputs">
-      <div class="campo-chico">
+      <div class="campo">
         <label for="fecha1865">Fecha:</label>
-        <input type="text" id="fecha1865" placeholder="Ej: 14/12/2026" oninput="actualizarNota()">
+        <input type="date" id="fecha1865" onchange="actualizarNota()">
       </div>
-      <div class="campo-chico">
+      <div class="campo">
         <label for="importe1865">Importe ($):</label>
-        <input type="text" id="importe1865" placeholder="Ej: 150.000,00" oninput="actualizarNota()">
-      </div>
-      <div class="campo-grande">
-        <label for="letras1865">Importe en letras:</label>
-        <input type="text" id="letras1865" placeholder="Ej: CIENTO CINCUENTA MIL" oninput="actualizarNota()">
+        <input type="text" id="importe1865" placeholder="Ej: 150000 o 150000,50" oninput="actualizarNota()">
       </div>
     </div>
   </div>
 
-  <!-- Campos Cuenta 108/9 -->
   <div id="bloque-108" class="bloque-cuenta oculto">
     <h3>Cuenta 108/9 “HTC INGRESOS POR FALLOS”</h3>
     <div class="fila-inputs">
-      <div class="campo-chico">
+      <div class="campo">
         <label for="fecha108">Fecha:</label>
-        <input type="text" id="fecha108" placeholder="Ej: 14/12/2026" oninput="actualizarNota()">
+        <input type="date" id="fecha108" onchange="actualizarNota()">
       </div>
-      <div class="campo-chico">
+      <div class="campo">
         <label for="importe108">Importe ($):</label>
-        <input type="text" id="importe108" placeholder="Ej: 80.000,00" oninput="actualizarNota()">
-      </div>
-      <div class="campo-grande">
-        <label for="letras108">Importe en letras:</label>
-        <input type="text" id="letras108" placeholder="Ej: OCHENTA MIL" oninput="actualizarNota()">
+        <input type="text" id="importe108" placeholder="Ej: 80000 o 80000,25" oninput="actualizarNota()">
       </div>
     </div>
   </div>
@@ -177,77 +80,122 @@
 
   function seleccionarModo(modo, boton) {
     modoSeleccionado = modo;
-    
-    // Actualizar botones
     document.querySelectorAll('.btn-cuenta').forEach(btn => btn.classList.remove('activo'));
     boton.classList.add('activo');
 
-    // Mostrar u ocultar bloques de carga
-    const bloque1865 = document.getElementById('bloque-1865');
-    const bloque108 = document.getElementById('bloque-108');
+    const b1865 = document.getElementById('bloque-1865');
+    const b108 = document.getElementById('bloque-108');
 
-    if (modo === '1865') {
-      bloque1865.classList.remove('oculto');
-      bloque108.classList.add('oculto');
-    } else if (modo === '108') {
-      bloque1865.classList.add('oculto');
-      bloque108.classList.remove('oculto');
-    } else {
-      bloque1865.classList.remove('oculto');
-      bloque108.classList.remove('oculto');
-    }
-    
+    b1865.classList.toggle('oculto', modo === '108');
+    b108.classList.toggle('oculto', modo === '1865');
     actualizarNota();
+  }
+  function formatearFecha(valorFecha) {
+    if (!valorFecha) return 'XX/XX/XXXX';
+    const p = valorFecha.split('-');
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  }
+
+  function procesarImporte(valorInput) {
+    if (!valorInput || !valorInput.trim()) return { numeroFormateado: '', letras: 'XXXXX' };
+    let limpio = valorInput.replace(/\$/g, '').trim();
+    if (limpio.includes(',') && limpio.includes('.')) {
+      limpio = limpio.replace(/\./g, '').replace(',', '.');
+    } else if (limpio.includes(',')) {
+      limpio = limpio.replace(',', '.');
+    }
+    const numero = parseFloat(limpio);
+    if (isNaN(numero)) return { numeroFormateado: valorInput.trim(), letras: 'XXXXX' };
+
+    const numeroFormateado = numero.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return { numeroFormateado, letras: numeroALetras(numero) };
+  }
+
+  function numeroALetras(num) {
+    const entero = Math.floor(Math.abs(num));
+    const centavos = Math.round((Math.abs(num) - entero) * 100);
+    let textoEntero = entero === 0 ? 'CERO' : convertirGrupoGrande(entero);
+    if (centavos > 0) {
+      const palabraCentavo = centavos === 1 ? 'CENTAVO' : 'CENTAVOS';
+      return `${textoEntero} CON ${convertirGrupoGrande(centavos)} ${palabraCentavo}`;
+    }
+    return textoEntero;
+  }
+
+  function convertirGrupoGrande(n) {
+    if (n === 0) return '';
+    if (n < 1000) return convertirCentenas(n);
+    if (n < 1000000) {
+      const miles = Math.floor(n / 1000);
+      const resto = n % 1000;
+      let textoMiles = miles === 1 ? 'MIL' : `${convertirCentenas(miles, true)} MIL`;
+      return resto > 0 ? `${textoMiles} ${convertirCentenas(resto)}` : textoMiles;
+    }
+    if (n < 1000000000) {
+      const millones = Math.floor(n / 1000000);
+      const resto = n % 1000000;
+      let textoMillones = millones === 1 ? 'UN MILLÓN' : `${convertirGrupoGrande(millones)} MILLONES`;
+      return resto > 0 ? `${textoMillones} ${convertirGrupoGrande(resto)}` : textoMillones;
+    }
+    return n.toString();
+  }
+
+  function convertirCentenas(n, esAntesDeMil = false) {
+    const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+    const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+    const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+    const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+    if (n === 100) return 'CIEN';
+    let res = '';
+    const c = Math.floor(n / 100);
+    const resto = n % 100;
+    if (c > 0) res += centenas[c] + ' ';
+
+    if (resto > 0) {
+      if (resto < 10) res += (resto === 1 && !esAntesDeMil) ? 'UN' : unidades[resto];
+      else if (resto < 20) res += especiales[resto - 10];
+      else if (resto < 30) res += resto === 20 ? 'VEINTE' : (resto === 21 ? 'VEINTIÚN' : 'VEINTI' + unidades[resto - 20]);
+      else {
+        const d = Math.floor(resto / 10);
+        const u = resto % 10;
+        res += decenas[d] + (u > 0 ? ' Y ' + unidades[u] : '');
+      }
+    }
+    return res.trim();
   }
 
   function actualizarNota() {
-    const f1865 = document.getElementById('fecha1865').value.trim() || 'XX/XX/XXXX';
-    const i1865 = document.getElementById('importe1865').value.trim();
-    const l1865 = document.getElementById('letras1865').value.trim().toUpperCase() || 'XXXXX';
+    const f1865 = formatearFecha(document.getElementById('fecha1865').value);
+    const d1865 = procesarImporte(document.getElementById('importe1865').value);
+    const f108 = formatearFecha(document.getElementById('fecha108').value);
+    const d108 = procesarImporte(document.getElementById('importe108').value);
 
-    const f108 = document.getElementById('fecha108').value.trim() || 'XX/XX/XXXX';
-    const i108 = document.getElementById('importe108').value.trim();
-    const l108 = document.getElementById('letras108').value.trim().toUpperCase() || 'XXXXX';
+    const encabezado = modoSeleccionado === 'ambas'
+      ? 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICAN las siguientes acreditaciones de fondos:'
+      : 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICA la siguiente acreditación de fondos:';
 
-    let cuerpoCuentas = '';
-
+    let cuerpo = '';
     if (modoSeleccionado === '1865' || modoSeleccionado === 'ambas') {
-      cuerpoCuentas += `-\tCuenta 1865/4 “HTC INGRESOS POR MULTAS”\n`;
-      cuerpoCuentas += `Fecha: \t\t${f1865}\n`;
-      cuerpoCuentas += `Importe: \t$${i1865 ? ' ' + i1865 : ''} (PESOS ${l1865})\n`;
+      cuerpo += `-\tCuenta 1865/4 “HTC INGRESOS POR MULTAS”\nFecha: \t\t${f1865}\nImporte: \t$${d1865.numeroFormateado ? ' ' + d1865.numeroFormateado : ''} (PESOS ${d1865.letras})\n`;
     }
-
     if (modoSeleccionado === '108' || modoSeleccionado === 'ambas') {
-      cuerpoCuentas += `-\tCuenta 108/9 “HTC INGRESOS POR FALLOS”\n`;
-      cuerpoCuentas += `Fecha: \t\t${f108}\n`;
-      cuerpoCuentas += `Importe: \t$${i108 ? ' ' + i108 : ''}  (PESOS ${l108})\n`;
+      cuerpo += `-\tCuenta 108/9 “HTC INGRESOS POR FALLOS”\nFecha: \t\t${f108}\nImporte: \t$${d108.numeroFormateado ? ' ' + d108.numeroFormateado : ''} (PESOS ${d108.letras})\n`;
     }
 
-    const textoFinal = 
-`Conforme lo solicitado en la Nota de la referencia, se CERTIFICA la/s siguiente/s  acreditación/es de fondos:
-${cuerpoCuentas}Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).`;
-
-    document.getElementById('nota').value = textoFinal;
+    document.getElementById('nota').value = `${encabezado}\n${cuerpo}Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).`;
   }
 
   function copiarNota() {
-    const campoNota = document.getElementById('nota');
     const btn = document.getElementById('btnCopiar');
-    
-    navigator.clipboard.writeText(campoNota.value).then(() => {
+    navigator.clipboard.writeText(document.getElementById('nota').value).then(() => {
       btn.textContent = '¡Nota copiada al portapapeles!';
       btn.classList.add('copiado');
-      
-      setTimeout(() => {
-        btn.textContent = 'Copiar nota';
-        btn.classList.remove('copiado');
-      }, 2000);
+      setTimeout(() => { btn.textContent = 'Copiar nota'; btn.classList.remove('copiado'); }, 2000);
     });
   }
 
-  // Inicializar al cargar
   actualizarNota();
 </script>
-
 </body>
 </html>
