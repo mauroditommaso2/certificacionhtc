@@ -350,3 +350,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 });
+document.addEventListener('DOMContentLoaded', () => {
+  const btnArba = document.querySelector('.arba-actions a.btn-arba');
+  if (btnArba) {
+    btnArba.href = 'https://' + 'app.arba.gov.ar' + '/ServiciosAlicuotasUI/';
+    btnArba.setAttribute('rel', 'noreferrer');
+  }
+});
+
