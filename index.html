@@ -379,7 +379,7 @@
     actualizarNotaBanco();
   }
 
-  function actualizarNotaBanco() {
+    function actualizarNotaBanco() {
     const rawMonto = parsearNumeroAR(document.getElementById('banco-monto').value);
     const rawComision = parsearNumeroAR(document.getElementById('banco-comision').value);
     const alerta = document.getElementById('alerta-comision');
@@ -410,7 +410,16 @@
       const cNum = !isNaN(rawComision) ? comisionEntera.toLocaleString('es-AR', { maximumFractionDigits: 0 }) : 'XXXXX';
       const cLetras = !isNaN(rawComision) ? numeroALetras(comisionEntera) : 'XXXXX';
 
-      document.getElementById('nota-banco').value = `Por medio de la presente solicitamos, tenga a bien transferir de la cuenta fiscal 1183/7 HTC Fondo Permanente Art. 78 Ley 13767, a la cuenta custodio 75020/2 “ Tribunal de Cuentas – Copres ” los importes de PESOS ${mLetras} ($ ${mNum}.-) en concepto de combustible y PESOS ${cLetras} - ($ ${cNum}.-) en concepto de comisión 2%. A la vez solicitamos comunique a VISA BAPRO COPRES, la acreditación de PESOS ${mLetras} ($ ${mNum}.-) en dicho sistema. Rotulo del Organismo: HTDC Cuenta Raíz : 129092843 CUIT del Organismo: 30665708825 Sucursal VISA: 423`;
+      document.getElementById('nota-banco').value = 
+`Por medio de la presente solicitamos, tenga a bien transferir de la cuenta fiscal 1183/7 HTC Fondo Permanente Art. 78 Ley 13767, a la cuenta custodio 75020/2 “ Tribunal de Cuentas – Copres ” los importes de PESOS ${mLetras} ($ ${mNum}.-) en concepto de combustible y PESOS ${cLetras} - ($ ${cNum}.-) en concepto de comisión 2%. A la vez solicitamos comunique a VISA BAPRO COPRES, la acreditación de PESOS ${mLetras} ($ ${mNum}.-) en dicho sistema.
+
+Rotulo del Organismo: HTDC
+
+Cuenta Raíz : 129092843
+
+CUIT del Organismo: 30665708825
+
+Sucursal VISA: 423`;
 
     } else {
       const tieneDatos = !isNaN(rawMonto);
@@ -432,7 +441,12 @@
       const cNum = !isNaN(rawComision) ? rawComision.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'XXXXX';
       const cLetras = !isNaN(rawComision) ? numeroALetrasConFraccion(rawComision) : 'XXXXX';
 
-      document.getElementById('nota-banco').value = `Tenemos el agrado de dirigirnos a Usted a efectos de solicitarle tenga a bien transferir la suma de Pesos ${mLetras} ($ ${mNum}.-) de nuestra Cuenta Fiscal N° 1183/7 a la cuenta raíz del Sistema de Caja Chica que este organismo tiene habilitada para el uso de las tarjetas Visa Caja Chica. Asimismo autorizamos a debitar PESOS ${cLetras} ($ ${cNum}), en concepto de comisiones correspondientes a este manejo de nuestra Cuenta Fiscal N° 1183/7. Cuenta Raíz : 1123536304 CUIT del Organismo: 30665708825`;
+      document.getElementById('nota-banco').value = 
+`Tenemos el agrado de dirigirnos a Usted a efectos de solicitarle tenga a bien transferir la suma de Pesos ${mLetras} ($ ${mNum}.-) de nuestra Cuenta Fiscal N° 1183/7 a la cuenta raíz del Sistema de Caja Chica que este organismo tiene habilitada para el uso de las tarjetas Visa Caja Chica. Asimismo autorizamos a debitar PESOS ${cLetras} ($ ${cNum}), en concepto de comisiones correspondientes a este manejo de nuestra Cuenta Fiscal N° 1183/7.
+
+Cuenta Raíz : 1123536304
+
+CUIT del Organismo: 30665708825`;
     }
   }
 
