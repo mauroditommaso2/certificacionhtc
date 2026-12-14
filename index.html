@@ -48,8 +48,8 @@
     .alerta-error { background-color: #ffeaea; color: #b71c1c; border: 2px solid #f5c6cb; display: block; }
     .alerta-ok { background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c3e6cb; display: block; }
 
-    textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; }
-    .textarea-pre { white-space: pre; }
+    textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; text-align: justify; }
+    .textarea-pre { white-space: pre-wrap; }
     .textarea-wrap { white-space: pre-wrap; }
 
     .acciones-finales { display: flex; gap: 10px; margin-top: 10px; }
@@ -106,11 +106,11 @@
       <div class="fila-inputs">
         <div class="campo">
           <label for="copres-monto">Importe Combustible ($):</label>
-          <input type="text" id="copres-monto" placeholder="Ej: 274900" oninput="alCambiarMontoCopres()">
+          <input type="text" id="copres-monto" placeholder="Ej: 274.900" oninput="enmascararInput(this, false); alCambiarMontoCopres();">
         </div>
         <div class="campo">
           <label for="copres-comision">Comisión 2% ($):</label>
-          <input type="text" id="copres-comision" placeholder="Calculado automático" oninput="actualizarNotaBanco()">
+          <input type="text" id="copres-comision" placeholder="Calculado automático" oninput="enmascararInput(this, false); actualizarNotaBanco();">
         </div>
       </div>
     </div>
@@ -164,18 +164,41 @@
     });
   }
 
+  // Enmascara el input en vivo con puntos de miles y coma decimal
+  function enmascararInput(input, permiteDecimales = true) {
+    let val = input.value;
+    if (!permiteDecimales) {
+      let soloNumeros = val.replace(/\D/g, '');
+      input.value = soloNumeros ? soloNumeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+      return;
+    }
+
+    // Si el usuario aprieta punto al final para escribir centavos, lo pasa a coma
+    if (val.endsWith('.') && (val.match(/\./g) || []).length === 1 && !val.includes(',')) {
+      val = val.slice(0, -1) + ',';
+    }
+
+    // Limpiar todo excepto dígitos y coma
+    val = val.replace(/[^0-9,]/g, '');
+    let partes = val.split(',');
+    let entero = partes[0].replace(/^0+(?=\d)/, '');
+    entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    if (partes.length > 1) {
+      let decimal = partes[1].slice(0, 2); // Máximo 2 decimales
+      input.value = `${entero},${decimal}`;
+    } else {
+      input.value = entero;
+    }
+  }
+
   function parsearNumeroAR(valor) {
     if (!valor || !valor.toString().trim()) return NaN;
     let limpio = valor.toString().replace(/\$/g, '').replace(/\.-/g, '').trim();
-    if (limpio.includes(',') && limpio.includes('.')) {
-      limpio = limpio.replace(/\./g, '').replace(',', '.');
-    } else if (limpio.includes(',')) {
-      limpio = limpio.replace(',', '.');
-    }
+    limpio = limpio.replace(/\./g, '').replace(',', '.');
     return parseFloat(limpio);
   }
 
-  // Trunca exactamente a 2 decimales sin redondear
   function truncarDosDecimales(num) {
     return Math.floor(Math.round(num * 10000) / 100) / 100;
   }
@@ -273,7 +296,7 @@
         </div>
         <div class="campo">
           <label>Importe ($):</label>
-          <input type="text" class="inp-importe" value="${importe}" placeholder="Ej: 150000,50" oninput="actualizarNota()">
+          <input type="text" class="inp-importe" value="${importe}" placeholder="Ej: 150.000,50" oninput="enmascararInput(this, true); actualizarNota();">
         </div>
       </div>
     `;
@@ -362,7 +385,8 @@
       return;
     }
     monto = Math.round(monto);
-    inputComision.value = Math.round(monto * 0.02).toString();
+    const com = Math.round(monto * 0.02);
+    inputComision.value = com.toLocaleString('es-AR', { maximumFractionDigits: 0 });
     actualizarNotaBanco();
   }
 
@@ -378,7 +402,7 @@
       <div class="fila-inputs">
         <div class="campo">
           <label>Importe Caja Chica ($):</label>
-          <input type="text" class="inp-caja-monto" placeholder="Ej: 1234,40" oninput="actualizarNotaBanco()">
+          <input type="text" class="inp-caja-monto" placeholder="Ej: 1.234,40" oninput="enmascararInput(this, true); actualizarNotaBanco();">
         </div>
         <div class="campo">
           <label>Comisión 1% truncada ($):</label>
@@ -428,10 +452,7 @@
 
       if (tieneDatos) {
         const esperada = Math.round(montoEntero * 0.02);
-        if (rawMonto % 1 !== 0) {
-          alerta.className = 'alerta-comision alerta-error';
-          alerta.textContent = `Aviso: En COPRES no van decimales. Se redondeó el monto a $${montoEntero.toLocaleString('es-AR')}.`;
-        } else if (comisionEntera !== esperada) {
+        if (comisionEntera !== esperada) {
           alerta.className = 'alerta-comision alerta-error';
           alerta.textContent = `¡Atención! La comisión ingresada ($${comisionEntera.toLocaleString('es-AR')}) no coincide con el 2% exacto ($${esperada.toLocaleString('es-AR')}).`;
         } else {
@@ -477,6 +498,7 @@ Sucursal VISA: 423`;
           inpCom.value = '';
         }
       });
+
       const resumen = document.getElementById('resumen-cajas');
       const comisionDelTotal = truncarDosDecimales(sumaMontos * 0.01);
 
@@ -521,4 +543,3 @@ CUIT del Organismo: 30665708825`;
 </script>
 </body>
 </html>
-
