@@ -145,10 +145,17 @@ function calcularSUSS(datos) {
     detalle: `${regla.desc} s/ ${formatearMoneda(baseImponible)} (Mín. retención $400).`
   };
 }
+function leerMontoInput(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const num = parsearNumeroAR(el.value);
+  return isNaN(num) ? 0 : num;
+}
+
 function ejecutarCalculoRetenciones() {
-  const totalFactura = parseFloat(document.getElementById('ret-total-factura').value) || 0;
+  const totalFactura = leerMontoInput('ret-total-factura');
   const alicuotaIvaFactura = parseFloat(document.getElementById('ret-alic-iva').value) || 0;
-  const noGravado = parseFloat(document.getElementById('ret-no-gravado').value) || 0;
+  const noGravado = leerMontoInput('ret-no-gravado');
   const esMonotributo = document.getElementById('ret-monotributo').value === 'si';
 
   let netoGravado = 0;
@@ -175,13 +182,13 @@ function ejecutarCalculoRetenciones() {
     inscriptoGan: document.getElementById('ret-inscripto-gan').value === 'si',
     tipoContribuyente: document.getElementById('ret-tipo-contribuyente').value,
     esMonotributo,
-    pagosPreviosMes: parseFloat(document.getElementById('ret-pagos-previos-mes').value) || 0,
-    retencionesPreviasMes: parseFloat(document.getElementById('ret-ret-previas-mes').value) || 0,
-    pagosAcumulados12Meses: parseFloat(document.getElementById('ret-acum-12m').value) || 0,
+    pagosPreviosMes: leerMontoInput('ret-pagos-previos-mes'),
+    retencionesPreviasMes: leerMontoInput('ret-ret-previas-mes'),
+    pagosAcumulados12Meses: leerMontoInput('ret-acum-12m'),
     regimenSimplificadoIIBB: document.getElementById('ret-reg-simplificado').value === 'si',
     tipoContribuyenteIIBB: document.getElementById('ret-tipo-iibb').value,
-    coeficienteCM: parseFloat(document.getElementById('ret-coeficiente-cm').value) || 1,
-    alicuotaIIBB: parseFloat(document.getElementById('ret-alicuota-iibb').value) || 0,
+    coeficienteCM: parsearNumeroAR(document.getElementById('ret-coeficiente-cm').value) || 1,
+    alicuotaIIBB: leerMontoInput('ret-alicuota-iibb'),
     codigoIVA: document.getElementById('ret-cod-iva').value,
     esTesoreria: document.getElementById('ret-es-tesoreria').checked,
     codigoSUSS: document.getElementById('ret-cod-suss').value
@@ -242,7 +249,7 @@ function cargarPadronArbaTxt(evento) {
 function buscarCuitEnPadronMemoria() {
   const cuitInput = (document.getElementById('ret-cuit-proveedor').value || '').replace(/\D/g, '');
   if (cuitInput.length === 11 && padronArbaEnMemoria[cuitInput] !== undefined) {
-    document.getElementById('ret-alicuota-iibb').value = padronArbaEnMemoria[cuitInput];
+    document.getElementById('ret-alicuota-iibb').value = padronArbaEnMemoria[cuitInput].toString().replace('.', ',');
     document.getElementById('estado-padron-arba').textContent = 'Alícuota encontrada: ' + padronArbaEnMemoria[cuitInput] + '%';
     ejecutarCalculoRetenciones();
   }
@@ -250,7 +257,7 @@ function buscarCuitEnPadronMemoria() {
 
 function copiarResumenRetenciones() {
   const cuit = document.getElementById('ret-cuit-proveedor').value || 'S/D';
-  const total = document.getElementById('ret-total-factura').value || '0';
+  const total = leerMontoInput('ret-total-factura');
   const gan = document.getElementById('res-gan-monto').textContent;
   const iibb = document.getElementById('res-iibb-monto').textContent;
   const iva = document.getElementById('res-iva-monto').textContent;
@@ -261,7 +268,7 @@ function copiarResumenRetenciones() {
   const texto = [
     'LIQUIDACIÓN DE RETENCIONES - H. TRIBUNAL DE CUENTAS PBA',
     'CUIT Proveedor: ' + cuit,
-    'Total Factura: ' + formatearMoneda(parseFloat(total)),
+    'Total Factura: ' + formatearMoneda(total),
     'Ganancias (RG 830): ' + gan,
     'Ingresos Brutos (ARBA): ' + iibb,
     'IVA (RG 2854/3887): ' + iva,
@@ -272,32 +279,10 @@ function copiarResumenRetenciones() {
   copiarTextoRapido(texto, 'btn-copiar-resumen');
 }
 
-function abrirSolapaCalculoRetenciones(boton) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('activa', 'active'));
-  if (boton) boton.classList.add('activa');
-
-  const panelNuevo = document.getElementById('panel-calculo-retenciones');
-  if (!panelNuevo) return;
-
-  const hermanos = Array.from(panelNuevo.parentElement.children);
-  hermanos.forEach(el => {
-    if (!el.classList.contains('tabs') && el.id !== 'panel-calculo-retenciones') {
-      el.style.display = 'none';
-      el.classList.remove('activa', 'active');
-    }
-  });
-  panelNuevo.style.display = 'block';
-}
 document.addEventListener('DOMContentLoaded', () => {
   const css = [
     '.retenciones-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; margin-top: 15px; }',
     '@media (max-width: 960px) { .retenciones-layout { grid-template-columns: 1fr; } }',
-    '.ret-seccion { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px; }',
-    '.ret-seccion h3 { margin: 0 0 12px 0; font-size: 0.95rem; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; text-transform: uppercase; }',
-    '.ret-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }',
-    '.ret-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }',
-    '.ret-seccion label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 4px; }',
-    '.ret-seccion input[type="text"], .ret-seccion input[type="number"], .ret-seccion select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; }',
     '.ret-desglose-bar { display: flex; justify-content: space-between; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 0.88rem; color: #334155; }',
     '.arba-helper-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; }',
     '.arba-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }',
@@ -317,19 +302,4 @@ document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
-
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    const onclickAttr = btn.getAttribute('onclick') || '';
-    if (!onclickAttr.includes('abrirSolapaCalculoRetenciones')) {
-      btn.addEventListener('click', () => {
-        const panelNuevo = document.getElementById('panel-calculo-retenciones');
-        if (panelNuevo) {
-          panelNuevo.style.display = 'none';
-          Array.from(panelNuevo.parentElement.children).forEach(el => {
-            if (el.id !== 'panel-calculo-retenciones') el.style.display = '';
-          });
-        }
-      });
-    }
-  });
 });
