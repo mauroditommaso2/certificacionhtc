@@ -22,15 +22,27 @@ function enmascararInput(input, permiteDecimales = true) {
     input.value = soloNumeros ? soloNumeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
     return;
   }
-  if (val.endsWith('.') && (val.match(/\./g) || []).length === 1 && !val.includes(',')) {
-    val = val.slice(0, -1) + ',';
+
+  // Detecta si escribiste o pegaste un punto decimal y lo convierte en coma
+  if (!val.includes(',')) {
+    const puntos = (val.match(/\./g) || []).length;
+    if (puntos === 1 && !/\.\d{3}$/.test(val)) {
+      val = val.replace('.', ',');
+    } else if (puntos > 1) {
+      const ultimoPunto = val.lastIndexOf('.');
+      if (!/\.\d{3}$/.test(val)) {
+        val = val.slice(0, ultimoPunto) + ',' + val.slice(ultimoPunto + 1);
+      }
+    }
   }
+
   val = val.replace(/[^0-9,]/g, '');
   let partes = val.split(',');
   let entero = partes[0].replace(/^0+(?=\d)/, '');
   entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   input.value = partes.length > 1 ? `${entero},${partes[1].slice(0, 2)}` : entero;
 }
+
 
 function parsearNumeroAR(valor) {
   if (!valor || !valor.toString().trim()) return NaN;
