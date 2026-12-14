@@ -360,3 +360,55 @@ function actualizarNotaBanco() {
 
 agregarItem('1865');
 agregarCajaChica();
+
+// --- SOLAPA 3: RETENCIONES ---
+let tipoRetencion = 'Ganancias';
+
+function seleccionarRetencion(tipo, btn) {
+  tipoRetencion = tipo;
+  document.querySelectorAll('#panel-retenciones .btn-tipo').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+
+  const esQuincenal = (tipo === 'Ganancias' || tipo === 'SUSS');
+  document.getElementById('bloque-quincena').classList.toggle('oculto', !esQuincenal);
+
+  actualizarNotaRetenciones();
+}
+
+function limpiarRetenciones() {
+  document.getElementById('ret-importe').value = '';
+  actualizarNotaRetenciones();
+}
+
+function actualizarNotaRetenciones() {
+  const mes = document.getElementById('ret-mes').value;
+  const anio = document.getElementById('ret-anio').value.trim() || '2026';
+  const quincena = document.getElementById('ret-quincena').value;
+  const esQuincenal = (tipoRetencion === 'Ganancias' || tipoRetencion === 'SUSS');
+
+  const textoPeriodo = esQuincenal
+    ? `de la ${quincena} de ${mes} ${anio}`
+    : `del mes de ${mes} ${anio}`;
+
+  const rawMonto = parsearNumeroAR(document.getElementById('ret-importe').value);
+  const tieneDatos = !isNaN(rawMonto) && rawMonto > 0;
+
+  let mNum = 'XXXXX';
+  let mLetras = 'XXXXX';
+
+  if (tieneDatos) {
+    const tieneDecimales = (rawMonto % 1 !== 0);
+    mNum = rawMonto.toLocaleString('es-AR', {
+      minimumFractionDigits: tieneDecimales ? 2 : 0,
+      maximumFractionDigits: 2
+    });
+    mLetras = numeroALetras(rawMonto);
+  }
+
+  document.getElementById('nota-retenciones').value = 
+`Sr. Director de Administración:
+\t\t\tPor medio de la presente solicito la liquidación de las retenciones de ${tipoRetencion} ${textoPeriodo} por un importe de PESOS ${mLetras}. ($ ${mNum}.-).`;
+}
+
+actualizarNotaRetenciones();
+
