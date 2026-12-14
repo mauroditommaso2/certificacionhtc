@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Notas</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+    .contenedor {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 450px;
+    }
+    h2 { margin-top: 0; font-size: 1.2rem; color: #333; }
+    .grupo { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 0.9rem; }
+    
+    /* Botones de selección */
+    .botones-cuenta {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-cuenta {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #444;
+      transition: all 0.2s;
+    }
+    .btn-cuenta.activo {
+      border-color: #0066cc;
+      background-color: #e6f0fa;
+      color: #0066cc;
+    }
+
+    /* Campo numérico */
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    input:focus { outline: none; border-color: #0066cc; }
+
+    /* Área de resultado */
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      box-sizing: border-box;
+      background-color: #fafafa;
+    }
+
+    /* Botón copiar */
+    .btn-copiar {
+      width: 100%;
+      padding: 12px;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-copiar:hover { background-color: #0052a3; }
+    .btn-copiar.copiado { background-color: #28a745; }
+  </style>
+</head>
+<body>
+
+<div class="contenedor">
+  <h2>Generador de Nota</h2>
+
+  <div class="grupo">
+    <label>1. Elegí la cuenta:</label>
+    <div class="botones-cuenta">
+      <button type="button" class="btn-cuenta activo" onclick="seleccionarCuenta('Cuenta A', this)">Cuenta A</button>
+      <button type="button" class="btn-cuenta" onclick="seleccionarCuenta('Cuenta B', this)">Cuenta B</button>
+      <button type="button" class="btn-cuenta" onclick="seleccionarCuenta('Ambas cuentas', this)">Las 2</button>
+    </div>
+  </div>
+
+  <div class="grupo">
+    <label for="numero">2. Ingresá el número:</label>
+    <input type="text" id="numero" placeholder="Ej: 12345" oninput="actualizarNota()">
+  </div>
+
+  <div class="grupo">
+    <label for="nota">3. Nota generada:</label>
+    <textarea id="nota" readonly></textarea>
+    <button type="button" class="btn-copiar" id="btnCopiar" onclick="copiarNota()">Copiar nota</button>
+  </div>
+</div>
+
+<script>
+  let cuentaSeleccionada = 'Cuenta A';
+
+  function seleccionarCuenta(cuenta, boton) {
+    cuentaSeleccionada = cuenta;
+    
+    // Actualizar estilo visual de los botones
+    document.querySelectorAll('.btn-cuenta').forEach(btn => btn.classList.remove('activo'));
+    boton.classList.add('activo');
+    
+    actualizarNota();
+  }
+
+  function actualizarNota() {
+    const numero = document.getElementById('numero').value.trim();
+    const campoNota = document.getElementById('nota');
+    
+    // ACÁ PODÉS EDITAR EL TEXTO DE LA PLANTILLA A TU GUSTO
+    const texto = `Se gestiona solicitud para ${cuentaSeleccionada}.\nNúmero de referencia: ${numero || '[Sin número]'}`;
+    
+    campoNota.value = texto;
+  }
+
+  function copiarNota() {
+    const campoNota = document.getElementById('nota');
+    const btn = document.getElementById('btnCopiar');
+    
+    navigator.clipboard.writeText(campoNota.value).then(() => {
+      btn.textContent = '¡Copiado!';
+      btn.classList.add('copiado');
+      
+      setTimeout(() => {
+        btn.textContent = 'Copiar nota';
+        btn.classList.remove('copiado');
+      }, 2000);
+    });
+  }
+
+  // Inicializar la nota al cargar la página
+  actualizarNota();
+</script>
+
+</body>
+</html>
