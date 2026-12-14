@@ -25,6 +25,7 @@
     <button type="button" class="tab-btn activa" onclick="cambiarSolapa('certificaciones', this)">Certificaciones</button>
     <button type="button" class="tab-btn" onclick="cambiarSolapa('notas-banco', this)">Notas Banco</button>
     <button type="button" class="tab-btn" onclick="cambiarSolapa('retenciones', this)">Notas Retenciones</button>
+    <button class="tab-btn" onclick="abrirSolapa('retenciones', this)">Cálculo de Retenciones</button>
   </div>
 
   <!-- SOLAPA 1: CERTIFICACIONES -->
@@ -161,6 +162,115 @@
     </div>
   </div>
 
+  <div id="retenciones" class="tab-content" style="display:none;">
+  <h2>Cálculo de Retenciones (H. Tribunal de Cuentas PBA)</h2>
+  <div class="retenciones-layout">
+    
+    <div class="ret-columna-inputs">
+      
+      <div class="ret-seccion">
+        <h3>1. Datos del Comprobante y Proveedor</h3>
+        <div class="ret-grid-2">
+          <div>
+            <label>CUIT Proveedor:</label>
+            <input type="text" id="ret-cuit-proveedor" placeholder="Ej: 30711157146" oninput="buscarCuitEnPadronMemoria(); ejecutarCalculoRetenciones();">
+          </div>
+          <div>
+            <label>Importe Total Factura ($):</label>
+            <input type="number" id="ret-total-factura" step="0.01" placeholder="0.00" oninput="ejecutarCalculoRetenciones()">
+          </div>
+        </div>
+
+        <div class="ret-grid-3" style="margin-top:10px;">
+          <div>
+            <label>Alícuota IVA (%):</label>
+            <select id="ret-alic-iva" onchange="ejecutarCalculoRetenciones()">
+              <option value="21" selected>21,00%</option>
+              <option value="10.5">10,50%</option>
+              <option value="27">27,00%</option>
+              <option value="0">0,00% (Exento / Mono)</option>
+            </select>
+          </div>
+          <div>
+            <label>No Gravado / Exento ($):</label>
+            <input type="number" id="ret-no-gravado" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
+          </div>
+          <div>
+            <label>¿Es Monotributista?</label>
+            <select id="ret-monotributo" onchange="ejecutarCalculoRetenciones()">
+              <option value="no" selected>No</option>
+              <option value="si">Sí (RG 2616)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ret-desglose-bar">
+          <span>Neto Gravado: <strong id="ret-neto-calculado">$ 0,00</strong></span>
+          <span>IVA Discriminado: <strong id="ret-iva-calculado">$ 0,00</strong></span>
+        </div>
+
+        <label class="switch-tesoreria">
+          <input type="checkbox" id="ret-es-tesoreria" checked onchange="ejecutarCalculoRetenciones()">
+          Pago por Tesorería General de la Provincia (TGP) — Habilita retención de IVA
+        </label>
+      </div>
+
+      <div class="ret-seccion">
+        <h3>2. Impuesto a las Ganancias (RG 830 / RG 5423)</h3>
+        <div class="ret-grid-2">
+          <div>
+            <label>Régimen / Concepto:</label>
+            <select id="ret-cod-gan" onchange="ejecutarCalculoRetenciones()">
+              <option value="VTB">VTB - Venta de bienes muebles (Mín. $224.000)</option>
+              <option value="LSO">LSO - Locación obras/servicios (Mín. $67.170)</option>
+              <option value="MLS">MLS - Mantenimiento, limpieza/seg. (Mín. $67.170)</option>
+              <option value="ABU">ABU - Alquiler inmuebles urbanos (Mín. $11.200)</option>
+              <option value="ABM">ABM - Alquiler bienes muebles (Mín. $11.200)</option>
+              <option value="PLO">PLO - Profesiones liberales/oficios (Mín. $16.830)</option>
+              <option value="EXE">EXE - Exento / No alcanzado</option>
+            </select>
+          </div>
+          <div>
+            <label>¿Inscripto en Ganancias?</label>
+            <select id="ret-inscripto-gan" onchange="ejecutarCalculoRetenciones()">
+              <option value="si" selected>Sí (Inscripto)</option>
+              <option value="no">No (No inscripto)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ret-grid-2" style="margin-top:10px;">
+          <div>
+            <label>Tipo de Contribuyente:</label>
+            <select id="ret-tipo-contribuyente" onchange="ejecutarCalculoRetenciones()">
+              <option value="juridica" selected>Persona Jurídica</option>
+              <option value="fisica">Persona Humana / Física</option>
+            </select>
+          </div>
+          <div>
+            <label>Pagos acumulados 12 meses (Monotributo):</label>
+            <input type="number" id="ret-acum-12m" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
+          </div>
+        </div>
+
+        <div class="ret-grid-2" style="margin-top:10px;">
+          <div>
+            <label>Pagos previos en el mismo mes ($):</label>
+            <input type="number" id="ret-pagos-previos-mes" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
+          </div>
+          <div>
+            <label>Retenciones Ganancias previas mes ($):</label>
+            <input type="number" id="ret-ret-previas-mes" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
+          </div>
+        </div>
+      </div>
+
+    
+
+
+
 <script src="app.js"></script>
+<script src="retenciones.js"></script>
 </body>
+
 </html>
