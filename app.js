@@ -1,3 +1,28 @@
+const HASH_VALIDO = '8a0b924d0857039440f815eb6e073ee78b2f6bc09056b2c120e64a64f18fdc33';
+
+async function verificarAcceso() {
+  const clave = document.getElementById('input-clave').value;
+  const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clave));
+  const hashIngresado = Array.from(new Uint8Array(buffer)).map(x => x.toString(16).padStart(2, '0')).join('');
+
+  if (hashIngresado === HASH_VALIDO) {
+    sessionStorage.setItem('acceso_autorizado', 'true');
+    mostrarApp();
+  } else {
+    document.getElementById('error-login').style.display = 'block';
+  }
+}
+
+function mostrarApp() {
+  document.getElementById('pantalla-login').style.display = 'none';
+  document.getElementById('app-principal').style.display = 'block';
+}
+
+if (sessionStorage.getItem('acceso_autorizado') === 'true') {
+  mostrarApp();
+}
+
+
 function cambiarSolapa(idSolapa, boton) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activa'));
   document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('activa'));
