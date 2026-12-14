@@ -195,25 +195,30 @@
     return res.trim();
   }
 
-  function actualizarNota() {
+    function actualizarNota() {
     const items = document.querySelectorAll('.bloque-item');
     const encabezado = items.length > 1
       ? 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICAN las siguientes acreditaciones de fondos:'
       : 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICA la siguiente acreditación de fondos:';
 
-    let cuerpo = '';
+    let bloquesCuentas = [];
     items.forEach(item => {
       const tipo = item.querySelector('.sel-cuenta').value;
       const fecha = formatearFecha(item.querySelector('.inp-fecha').value);
       const imp = procesarImporte(item.querySelector('.inp-importe').value);
       
-      cuerpo += `-\t${CUENTAS[tipo]}\n`;
-      cuerpo += `Fecha: \t\t${fecha}\n`;
-      cuerpo += `Importe: \t$${imp.numeroFormateado ? ' ' + imp.numeroFormateado : ''} (PESOS ${imp.letras})\n`;
+      let bloque = `-\t${CUENTAS[tipo]}\n`;
+      bloque += `Fecha: \t\t${fecha}\n`;
+      bloque += `Importe: \t$${imp.numeroFormateado ? ' ' + imp.numeroFormateado : ''} (PESOS ${imp.letras})`;
+      bloquesCuentas.push(bloque);
     });
 
-    document.getElementById('nota').value = `${encabezado}\n${cuerpo}Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).`;
+    const cuerpo = bloquesCuentas.join('\n\n');
+    const cierre = 'Se adjunta como archivo embebido constancia que surge del Sistema Integral de Gestión y Administración Financiera (SIGAF).';
+
+    document.getElementById('nota').value = `${encabezado}\n\n${cuerpo}\n\n${cierre}`;
   }
+
 
   function copiarNota() {
     const btn = document.getElementById('btnCopiar');
