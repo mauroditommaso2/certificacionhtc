@@ -18,9 +18,13 @@
 
     /* Tarjeta de cada acreditación */
     .bloque-item { background: #f8f9fa; border: 1px solid #dce1e7; border-radius: 8px; padding: 14px; margin-bottom: 12px; position: relative; }
-    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .item-titulo { font-weight: 700; font-size: 0.9rem; color: #0066cc; }
-    .btn-eliminar { background: #ffeded; color: #cc0000; border: 1px solid #f5c2c2; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+    .item-acciones { display: flex; gap: 6px; }
+    
+    .btn-duplicar { background: #e6f0fa; color: #0066cc; border: 1px solid #b8daff; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
+    .btn-duplicar:hover { background: #cce5ff; }
+    .btn-eliminar { background: #ffeded; color: #cc0000; border: 1px solid #f5c2c2; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
     .btn-eliminar:hover { background: #ffcccc; }
 
     .fila-inputs { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -28,7 +32,7 @@
     input[type="date"], input[type="text"], select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.92rem; font-family: inherit; box-sizing: border-box; background-color: #fff; }
     input:focus, select:focus { outline: none; border-color: #0066cc; }
 
-    textarea { width: 100%; height: 240px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
+    textarea { width: 100%; height: 260px; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 0.9rem; line-height: 1.45; resize: vertical; box-sizing: border-box; background-color: #fafafa; white-space: pre; }
     .acciones-finales { display: flex; gap: 10px; margin-top: 10px; }
     .btn-copiar { flex: 3; padding: 12px; background-color: #0066cc; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
     .btn-copiar:hover { background-color: #0052a3; }
@@ -65,14 +69,17 @@
     '108': 'Cuenta 108/9 “HTC INGRESOS POR FALLOS”'
   };
 
-  function agregarItem(tipoCuenta = '1865') {
+  function agregarItem(tipoCuenta = '1865', fecha = '', importe = '') {
     const contenedor = document.getElementById('lista-items');
     const div = document.createElement('div');
     div.className = 'bloque-item';
     div.innerHTML = `
       <div class="item-header">
         <span class="item-titulo">${CUENTAS[tipoCuenta]}</span>
-        <button type="button" class="btn-eliminar" onclick="eliminarItem(this)" title="Quitar">×</button>
+        <div class="item-acciones">
+          <button type="button" class="btn-duplicar" onclick="duplicarItem(this)" title="Clonar esta certificación">Duplicar</button>
+          <button type="button" class="btn-eliminar" onclick="eliminarItem(this)" title="Quitar">×</button>
+        </div>
       </div>
       <div class="fila-inputs">
         <div class="campo">
@@ -84,17 +91,25 @@
         </div>
         <div class="campo">
           <label>Fecha:</label>
-          <input type="date" class="inp-fecha" onchange="actualizarNota()">
+          <input type="date" class="inp-fecha" value="${fecha}" onchange="actualizarNota()">
         </div>
         <div class="campo">
           <label>Importe ($):</label>
-          <input type="text" class="inp-importe" placeholder="Ej: 150000,50" oninput="actualizarNota()">
+          <input type="text" class="inp-importe" value="${importe}" placeholder="Ej: 150000,50" oninput="actualizarNota()">
         </div>
       </div>
     `;
     contenedor.appendChild(div);
     actualizarBotonesEliminar();
     actualizarNota();
+  }
+
+  function duplicarItem(btn) {
+    const bloque = btn.closest('.bloque-item');
+    const tipo = bloque.querySelector('.sel-cuenta').value;
+    const fecha = bloque.querySelector('.inp-fecha').value;
+    const importe = bloque.querySelector('.inp-importe').value;
+    agregarItem(tipo, fecha, importe);
   }
   function cambiarCuenta(select) {
     const bloque = select.closest('.bloque-item');
@@ -195,7 +210,7 @@
     return res.trim();
   }
 
-    function actualizarNota() {
+  function actualizarNota() {
     const items = document.querySelectorAll('.bloque-item');
     const encabezado = items.length > 1
       ? 'Conforme lo solicitado en la Nota de la referencia, se CERTIFICAN las siguientes acreditaciones de fondos:'
@@ -219,7 +234,6 @@
     document.getElementById('nota').value = `${encabezado}\n\n${cuerpo}\n\n${cierre}`;
   }
 
-
   function copiarNota() {
     const btn = document.getElementById('btnCopiar');
     navigator.clipboard.writeText(document.getElementById('nota').value).then(() => {
@@ -229,7 +243,6 @@
     });
   }
 
-  // Arranca con 1 fila por defecto
   agregarItem('1865');
 </script>
 </body>
