@@ -162,115 +162,250 @@
     </div>
   </div>
 
-  <div id="tab-calculo-retenciones" class="tab-contenido">
-  <h2>Cálculo de Retenciones (H. Tribunal de Cuentas PBA)</h2>
-  <div class="retenciones-layout">
-    
-    <div class="ret-columna-inputs">
-      
-      <div class="ret-seccion">
-        <h3>1. Datos del Comprobante y Proveedor</h3>
-        <div class="ret-grid-2">
-          <div>
-            <label>CUIT Proveedor:</label>
-            <input type="text" id="ret-cuit-proveedor" placeholder="Ej: 30711157146" oninput="buscarCuitEnPadronMemoria(); ejecutarCalculoRetenciones();">
+    <!-- SOLAPA 4: CÁLCULO DE RETENCIONES -->
+  <div id="panel-calculo-retenciones" class="tab-panel">
+    <h2>Cálculo de Retenciones (H. Tribunal de Cuentas PBA)</h2>
+    <div class="retenciones-layout">
+      <div class="ret-columna-inputs">
+        <div class="bloque-item">
+          <div class="item-header">
+            <span class="item-titulo">1. Datos del Comprobante y Proveedor</span>
           </div>
-          <div>
-            <label>Importe Total Factura ($):</label>
-            <input type="number" id="ret-total-factura" step="0.01" placeholder="0.00" oninput="ejecutarCalculoRetenciones()">
+          <div class="fila-inputs">
+            <div class="campo">
+              <label>CUIT Proveedor:</label>
+              <input type="text" id="ret-cuit-proveedor" placeholder="Ej: 30711157146" oninput="buscarCuitEnPadronMemoria(); ejecutarCalculoRetenciones();">
+            </div>
+            <div class="campo">
+              <label>Importe Total Factura ($):</label>
+              <input type="text" id="ret-total-factura" placeholder="Ej: 9.733.583,66" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
+          </div>
+
+          <div class="fila-inputs" style="margin-top: 10px;">
+            <div class="campo">
+              <label>Alícuota IVA (%):</label>
+              <select id="ret-alic-iva" onchange="ejecutarCalculoRetenciones()">
+                <option value="21" selected>21,00%</option>
+                <option value="10.5">10,50%</option>
+                <option value="27">27,00%</option>
+                <option value="0">0,00% (Exento / Mono)</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>No Gravado / Exento ($):</label>
+              <input type="text" id="ret-no-gravado" placeholder="0,00" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
+            <div class="campo">
+              <label>¿Es Monotributista?</label>
+              <select id="ret-monotributo" onchange="ejecutarCalculoRetenciones()">
+                <option value="no" selected>No</option>
+                <option value="si">Sí (RG 2616)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ret-desglose-bar">
+            <span>Neto Gravado: <strong id="ret-neto-calculado">$ 0,00</strong></span>
+            <span>IVA Discriminado: <strong id="ret-iva-calculado">$ 0,00</strong></span>
+          </div>
+
+          <label class="switch-tesoreria">
+            <input type="checkbox" id="ret-es-tesoreria" checked onchange="ejecutarCalculoRetenciones()">
+            Pago por Tesorería General de la Provincia (TGP) — Habilita retención de IVA
+          </label>
+        </div>
+
+        <div class="bloque-item">
+          <div class="item-header">
+            <span class="item-titulo">2. Impuesto a las Ganancias (RG 830 / RG 5423)</span>
+          </div>
+          <div class="fila-inputs">
+            <div class="campo">
+              <label>Régimen / Concepto:</label>
+              <select id="ret-cod-gan" onchange="ejecutarCalculoRetenciones()">
+                <option value="VTB">VTB - Venta de bienes muebles (Mín. $224.000)</option>
+                <option value="LSO">LSO - Locación obras/servicios (Mín. $67.170)</option>
+                <option value="MLS">MLS - Mantenimiento, limpieza/seg. (Mín. $67.170)</option>
+                <option value="ABU">ABU - Alquiler inmuebles urbanos (Mín. $11.200)</option>
+                <option value="ABM">ABM - Alquiler bienes muebles (Mín. $11.200)</option>
+                <option value="PLO">PLO - Profesiones liberales/oficios (Mín. $16.830)</option>
+                <option value="EXE">EXE - Exento / No alcanzado</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>¿Inscripto en Ganancias?</label>
+              <select id="ret-inscripto-gan" onchange="ejecutarCalculoRetenciones()">
+                <option value="si" selected>Sí (Inscripto)</option>
+                <option value="no">No (No inscripto)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fila-inputs" style="margin-top: 10px;">
+            <div class="campo">
+              <label>Tipo de Contribuyente:</label>
+              <select id="ret-tipo-contribuyente" onchange="ejecutarCalculoRetenciones()">
+                <option value="juridica" selected>Persona Jurídica</option>
+                <option value="fisica">Persona Humana / Física</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Pagos acumulados 12m (Monotributo):</label>
+              <input type="text" id="ret-acum-12m" placeholder="0,00" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
+          </div>
+
+          <div class="fila-inputs" style="margin-top: 10px;">
+            <div class="campo">
+              <label>Pagos previos en el mismo mes ($):</label>
+              <input type="text" id="ret-pagos-previos-mes" placeholder="0,00" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
+            <div class="campo">
+              <label>Retenciones Ganancias previas mes ($):</label>
+              <input type="text" id="ret-ret-previas-mes" placeholder="0,00" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
           </div>
         </div>
 
-        <div class="ret-grid-3" style="margin-top:10px;">
-          <div>
-            <label>Alícuota IVA (%):</label>
-            <select id="ret-alic-iva" onchange="ejecutarCalculoRetenciones()">
-              <option value="21" selected>21,00%</option>
-              <option value="10.5">10,50%</option>
-              <option value="27">27,00%</option>
-              <option value="0">0,00% (Exento / Mono)</option>
-            </select>
+        <div class="bloque-item">
+          <div class="item-header">
+            <span class="item-titulo">3. Ingresos Brutos ARBA (RN 37/2025 - Proveedores del Estado)</span>
           </div>
-          <div>
-            <label>No Gravado / Exento ($):</label>
-            <input type="number" id="ret-no-gravado" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
+          <div class="fila-inputs">
+            <div class="campo">
+              <label>Alícuota Padrón (%):</label>
+              <input type="text" id="ret-alicuota-iibb" placeholder="Ej: 3,50" oninput="enmascararInput(this, true); ejecutarCalculoRetenciones();">
+            </div>
+            <div class="campo">
+              <label>Tipo Contribuyente:</label>
+              <select id="ret-tipo-iibb" onchange="ejecutarCalculoRetenciones()">
+                <option value="directo" selected>Directo (Coef. 1)</option>
+                <option value="convenio">Convenio Multilateral</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Coeficiente CM:</label>
+              <input type="text" id="ret-coeficiente-cm" value="1" oninput="ejecutarCalculoRetenciones()">
+            </div>
           </div>
-          <div>
-            <label>¿Es Monotributista?</label>
-            <select id="ret-monotributo" onchange="ejecutarCalculoRetenciones()">
-              <option value="no" selected>No</option>
-              <option value="si">Sí (RG 2616)</option>
-            </select>
+
+          <div class="fila-inputs" style="margin-top: 10px;">
+            <div class="campo">
+              <label>Código Actividad IIBB:</label>
+              <input type="text" id="ret-act-iibb" placeholder="Ej: 773040">
+            </div>
+            <div class="campo">
+              <label>¿Régimen Simplificado IIBB?</label>
+              <select id="ret-reg-simplificado" onchange="ejecutarCalculoRetenciones()">
+                <option value="no" selected>No</option>
+                <option value="si">Sí (Exento retención)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="arba-helper-box">
+            <strong>Consulta Padrón Proveedores del Estado (ARBA):</strong>
+            <div class="arba-actions">
+              <a href="https://arba.gov.ar" target="_blank" class="btn-arba">Abrir Padrón ARBA</a>
+              <button type="button" id="btn-copiar-cuit-org" class="btn-arba-sec" onclick="copiarTextoRapido('30665708825', 'btn-copiar-cuit-org')">Copiar CUIT Agente (30665708825)</button>
+              <label class="btn-arba-sec" style="margin:0;">
+                Cargar TXT Padrón
+                <input type="file" accept=".txt,.csv" style="display:none;" onchange="cargarPadronArbaTxt(event)">
+              </label>
+            </div>
+            <div id="estado-padron-arba" style="margin-top:5px; font-size:0.78rem; color:#1e40af;">Ingresá tu Clave CIT en ARBA o cargá el archivo mensual del padrón.</div>
           </div>
         </div>
 
-        <div class="ret-desglose-bar">
-          <span>Neto Gravado: <strong id="ret-neto-calculado">$ 0,00</strong></span>
-          <span>IVA Discriminado: <strong id="ret-iva-calculado">$ 0,00</strong></span>
+        <div class="bloque-item">
+          <div class="item-header">
+            <span class="item-titulo">4. IVA y Seguridad Social (SUSS)</span>
+          </div>
+          <div class="fila-inputs">
+            <div class="campo">
+              <label>Régimen IVA (RG 2854 / 3164):</label>
+              <select id="ret-cod-iva" onchange="ejecutarCalculoRetenciones()">
+                <option value="CVB" selected>CVB - Compra-venta bienes (50% IVA)</option>
+                <option value="CVR">CVR - Bienes alíc. reducida (80% IVA)</option>
+                <option value="LSO">LSO - Locación obras/servicios (80% IVA)</option>
+                <option value="TIA">TIA - Transporte / Otros (80% IVA)</option>
+                <option value="LSR">LSR - Limpieza / Seguridad (100% IVA)</option>
+                <option value="EXE">EXE - Exento / No alcanzado</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Régimen SUSS (RG 1784 / Esp.):</label>
+              <select id="ret-cod-suss" onchange="ejecutarCalculoRetenciones()">
+                <option value="RG" selected>RG - Régimen General (1,00%)</option>
+                <option value="SLI">SLI - Limpieza Inmuebles (6,00% - RG 1556)</option>
+                <option value="ESS">ESS - Seguridad/Investig. (6,00% - RG 1769)</option>
+                <option value="ECI">ECI - Construcción &lt; $1.5M (1,20%)</option>
+                <option value="ECA">ECA - Construcción &gt;= $1.5M (2,50%)</option>
+                <option value="EXE">EXE - Exento / No alcanzado</option>
+              </select>
+            </div>
+          </div>
         </div>
-
-        <label class="switch-tesoreria">
-          <input type="checkbox" id="ret-es-tesoreria" checked onchange="ejecutarCalculoRetenciones()">
-          Pago por Tesorería General de la Provincia (TGP) — Habilita retención de IVA
-        </label>
       </div>
 
-      <div class="ret-seccion">
-        <h3>2. Impuesto a las Ganancias (RG 830 / RG 5423)</h3>
-        <div class="ret-grid-2">
-          <div>
-            <label>Régimen / Concepto:</label>
-            <select id="ret-cod-gan" onchange="ejecutarCalculoRetenciones()">
-              <option value="VTB">VTB - Venta de bienes muebles (Mín. $224.000)</option>
-              <option value="LSO">LSO - Locación obras/servicios (Mín. $67.170)</option>
-              <option value="MLS">MLS - Mantenimiento, limpieza/seg. (Mín. $67.170)</option>
-              <option value="ABU">ABU - Alquiler inmuebles urbanos (Mín. $11.200)</option>
-              <option value="ABM">ABM - Alquiler bienes muebles (Mín. $11.200)</option>
-              <option value="PLO">PLO - Profesiones liberales/oficios (Mín. $16.830)</option>
-              <option value="EXE">EXE - Exento / No alcanzado</option>
-            </select>
+      <div class="cuadro-resumen-card">
+        <h3>CUADRO RESUMEN DE RETENCIONES</h3>
+
+        <div class="resumen-item">
+          <div class="resumen-item-header">
+            <span>GAN (Ganancias)</span>
+            <span id="res-gan-monto">$ 0,00</span>
           </div>
-          <div>
-            <label>¿Inscripto en Ganancias?</label>
-            <select id="ret-inscripto-gan" onchange="ejecutarCalculoRetenciones()">
-              <option value="si" selected>Sí (Inscripto)</option>
-              <option value="no">No (No inscripto)</option>
-            </select>
+          <div class="resumen-item-detalle" id="res-gan-detalle">Esperando datos...</div>
+        </div>
+
+        <div class="resumen-item">
+          <div class="resumen-item-header">
+            <span>IIBB (ARBA)</span>
+            <span id="res-iibb-monto">$ 0,00</span>
+          </div>
+          <div class="resumen-item-detalle" id="res-iibb-detalle">Esperando datos...</div>
+        </div>
+
+        <div class="resumen-item">
+          <div class="resumen-item-header">
+            <span>IVA (TGP)</span>
+            <span id="res-iva-monto">$ 0,00</span>
+          </div>
+          <div class="resumen-item-detalle" id="res-iva-detalle">Esperando datos...</div>
+        </div>
+
+        <div class="resumen-item">
+          <div class="resumen-item-header">
+            <span>SUSS</span>
+            <span id="res-suss-monto">$ 0,00</span>
+          </div>
+          <div class="resumen-item-detalle" id="res-suss-detalle">Esperando datos...</div>
+        </div>
+
+        <div class="resumen-totales">
+          <div class="resumen-fila-total">
+            <span>TOTAL RETENCIONES:</span>
+            <span id="res-total-retenciones">$ 0,00</span>
+          </div>
+          <div class="resumen-fila-neto">
+            <span>NETO A PAGAR:</span>
+            <span id="res-neto-pagar">$ 0,00</span>
           </div>
         </div>
 
-        <div class="ret-grid-2" style="margin-top:10px;">
-          <div>
-            <label>Tipo de Contribuyente:</label>
-            <select id="ret-tipo-contribuyente" onchange="ejecutarCalculoRetenciones()">
-              <option value="juridica" selected>Persona Jurídica</option>
-              <option value="fisica">Persona Humana / Física</option>
-            </select>
-          </div>
-          <div>
-            <label>Pagos acumulados 12 meses (Monotributo):</label>
-            <input type="number" id="ret-acum-12m" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
-          </div>
-        </div>
-
-        <div class="ret-grid-2" style="margin-top:10px;">
-          <div>
-            <label>Pagos previos en el mismo mes ($):</label>
-            <input type="number" id="ret-pagos-previos-mes" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
-          </div>
-          <div>
-            <label>Retenciones Ganancias previas mes ($):</label>
-            <input type="number" id="ret-ret-previas-mes" step="0.01" value="0" oninput="ejecutarCalculoRetenciones()">
-          </div>
-        </div>
+        <button type="button" id="btn-copiar-resumen" class="btn-copiar" style="width:100%; margin-top:14px;" onclick="copiarResumenRetenciones()">
+          Copiar Liquidación para Expediente
+        </button>
       </div>
+    </div>
+  </div>
 
-    
-
-
+</div>
+</div>
 
 <script src="app.js"></script>
 <script src="retenciones.js"></script>
 </body>
-
 </html>
