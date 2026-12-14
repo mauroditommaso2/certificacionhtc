@@ -8,6 +8,18 @@
 </head>
 <body>
 
+<div id="pantalla-login" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 360px; text-align: center;">
+  <h2 style="margin-top: 0;">Acceso Restringido</h2>
+  <p style="color: #666; font-size: 0.9rem;">Ingresá la clave de oficina para continuar</p>
+  <input type="password" id="input-clave" placeholder="Contraseña" onkeydown="if(event.key==='Enter') verificarAcceso()" style="margin-bottom: 12px; width: 100%; padding: 8px; box-sizing: border-box;">
+  <button type="button" class="btn-copiar" onclick="verificarAcceso()">Ingresar</button>
+  <p id="error-login" style="color: #cc0000; font-size: 0.85rem; margin-top: 10px; display: none;">Clave incorrecta</p>
+</div>
+
+<div class="contenedor" id="app-principal" style="display: none;">
+
+
+
 <div class="contenedor">
   <div class="tabs">
     <button type="button" class="tab-btn activa" onclick="cambiarSolapa('certificaciones', this)">Certificaciones</button>
