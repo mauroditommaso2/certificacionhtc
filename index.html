@@ -165,6 +165,34 @@
     <!-- SOLAPA 4: CÁLCULO DE RETENCIONES -->
   <div id="panel-calculo-retenciones" class="tab-panel">
     <h2>Cálculo de Retenciones (H. Tribunal de Cuentas PBA)</h2>
+    <div class="bloque-item" style="background: #f1f5f9; border-color: #cbd5e1; margin-bottom: 16px;">
+      <div class="item-header">
+        <span class="item-titulo">Base de Datos de Proveedores Guardados</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn-arba-sec" onclick="exportarBaseProveedores()">Exportar Backup</button>
+          <label class="btn-arba-sec" style="margin:0;">
+            Importar Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importarBaseProveedores(event)">
+          </label>
+        </div>
+      </div>
+      <div class="fila-inputs" style="align-items: flex-end;">
+        <div class="campo" style="flex: 2;">
+          <label>Seleccionar Proveedor Guardado (Autocompletar):</label>
+          <select id="select-proveedor-guardado" onchange="cargarProveedorDesdeBase(this.value)">
+            <option value="">-- Nuevo proveedor / Seleccionar de la lista --</option>
+          </select>
+        </div>
+        <div class="campo" style="flex: 2;">
+          <label>Razón Social / Nombre del Proveedor:</label>
+          <input type="text" id="ret-nombre-proveedor" placeholder="Ej: Papelera La Plata S.A.">
+        </div>
+        <div class="campo" style="flex: 1; display: flex; gap: 6px;">
+          <button type="button" id="btn-guardar-prov" class="btn-arba" style="width: 100%; padding: 9px;" onclick="guardarProveedorEnBase()">Guardar Ficha</button>
+          <button type="button" class="btn-limpiar" style="padding: 9px 12px;" title="Eliminar seleccionado" onclick="eliminarProveedorDeBase()">×</button>
+        </div>
+      </div>
+    </div>
     <div class="retenciones-layout">
       <div class="ret-columna-inputs">
         <div class="bloque-item">
