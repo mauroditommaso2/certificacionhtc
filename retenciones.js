@@ -357,4 +357,136 @@ document.addEventListener('DOMContentLoaded', () => {
     btnArba.setAttribute('rel', 'noreferrer');
   }
 });
+const STORAGE_KEY_PROVEEDORES = 'htc_base_proveedores_v1';
+
+function obtenerBaseProveedores() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_PROVEEDORES)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function refrescarSelectorProveedores(cuitSeleccionado = '') {
+  const select = document.getElementById('select-proveedor-guardado');
+  if (!select) return;
+  const base = obtenerBaseProveedores();
+  const lista = Object.values(base).sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+  select.innerHTML = '<option value="">-- Nuevo proveedor (' + lista.length + ' guardados) --</option>';
+  lista.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.cuit;
+    opt.textContent = p.nombre + ' (' + p.cuit + ')';
+    if (p.cuit === cuitSeleccionado) opt.selected = true;
+    select.appendChild(opt);
+  });
+}
+
+function guardarProveedorEnBase() {
+  const cuit = (document.getElementById('ret-cuit-proveedor').value || '').replace(/\D/g, '');
+  const nombre = (document.getElementById('ret-nombre-proveedor').value || '').trim();
+
+  if (cuit.length !== 11 || !nombre) {
+    alert('Ingresá un CUIT válido (11 dígitos) y la Razón Social del proveedor para guardarlo.');
+    return;
+  }
+
+  const base = obtenerBaseProveedores();
+  base[cuit] = {
+    cuit: cuit,
+    nombre: nombre,
+    alicIva: document.getElementById('ret-alic-iva').value,
+    monotributo: document.getElementById('ret-monotributo').value,
+    esTesoreria: document.getElementById('ret-es-tesoreria').checked,
+    codGan: document.getElementById('ret-cod-gan').value,
+    inscriptoGan: document.getElementById('ret-inscripto-gan').value,
+    tipoContribuyente: document.getElementById('ret-tipo-contribuyente').value,
+    alicuotaIIBB: document.getElementById('ret-alicuota-iibb').value,
+    tipoIIBB: document.getElementById('ret-tipo-iibb').value,
+    coeficienteCM: document.getElementById('ret-coeficiente-cm').value,
+    actIIBB: document.getElementById('ret-act-iibb').value,
+    regSimplificado: document.getElementById('ret-reg-simplificado').value,
+    codIVA: document.getElementById('ret-cod-iva').value,
+    codSUSS: document.getElementById('ret-cod-suss').value
+  };
+
+  localStorage.setItem(STORAGE_KEY_PROVEEDORES, JSON.stringify(base));
+  refrescarSelectorProveedores(cuit);
+
+  const btn = document.getElementById('btn-guardar-prov');
+  const orig = btn.textContent;
+  btn.textContent = '¡Guardado!';
+  setTimeout(() => { btn.textContent = orig; }, 1500);
+}
+function cargarProveedorDesdeBase(cuit) {
+  if (!cuit) return;
+  const base = obtenerBaseProveedores();
+  const p = base[cuit];
+  if (!p) return;
+
+  document.getElementById('ret-cuit-proveedor').value = p.cuit;
+  document.getElementById('ret-nombre-proveedor').value = p.nombre;
+  document.getElementById('ret-alic-iva').value = p.alicIva || '21';
+  document.getElementById('ret-monotributo').value = p.monotributo || 'no';
+  document.getElementById('ret-es-tesoreria').checked = p.esTesoreria !== false;
+  document.getElementById('ret-cod-gan').value = p.codGan || 'VTB';
+  document.getElementById('ret-inscripto-gan').value = p.inscriptoGan || 'si';
+  document.getElementById('ret-tipo-contribuyente').value = p.tipoContribuyente || 'juridica';
+  document.getElementById('ret-alicuota-iibb').value = p.alicuotaIIBB || '';
+  document.getElementById('ret-tipo-iibb').value = p.tipoIIBB || 'directo';
+  document.getElementById('ret-coeficiente-cm').value = p.coeficienteCM || '1';
+  document.getElementById('ret-act-iibb').value = p.actIIBB || '';
+  document.getElementById('ret-reg-simplificado').value = p.regSimplificado || 'no';
+  document.getElementById('ret-cod-iva').value = p.codIVA || 'CVB';
+  document.getElementById('ret-cod-suss').value = p.codSUSS || 'RG';
+
+  buscarCuitEnPadronMemoria();
+  ejecutarCalculoRetenciones();
+}
+
+function eliminarProveedorDeBase() {
+  const select = document.getElementById('select-proveedor-guardado');
+  const cuit = select ? select.value : '';
+  if (!cuit) return;
+  const base = obtenerBaseProveedores();
+  if (base[cuit] && confirm('¿Eliminar a ' + base[cuit].nombre + ' de la base de datos?')) {
+    delete base[cuit];
+    localStorage.setItem(STORAGE_KEY_PROVEEDORES, JSON.stringify(base));
+    refrescarSelectorProveedores('');
+  }
+}
+
+function exportarBaseProveedores() {
+  const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(obtenerBaseProveedores(), null, 2));
+  const a = document.createElement('a');
+  a.setAttribute('href', dataStr);
+  a.setAttribute('download', 'proveedores_htc_' + new Date().toISOString().slice(0, 10) + '.json');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function importarBaseProveedores(evento) {
+  const archivo = evento.target.files[0];
+  if (!archivo) return;
+  const lector = new FileReader();
+  lector.onload = function(e) {
+    try {
+      const importados = JSON.parse(e.target.result);
+      const actual = obtenerBaseProveedores();
+      const fusionada = Object.assign({}, actual, importados);
+      localStorage.setItem(STORAGE_KEY_PROVEEDORES, JSON.stringify(fusionada));
+      refrescarSelectorProveedores('');
+      alert('Base de datos de proveedores actualizada correctamente.');
+    } catch (err) {
+      alert('El archivo seleccionado no es un backup válido.');
+    }
+  };
+  lector.readAsText(archivo);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  refrescarSelectorProveedores();
+});
 
